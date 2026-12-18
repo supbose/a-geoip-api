@@ -13,6 +13,7 @@
     "bench": "node bench/load.js",
     "deploy": "node scripts/deploy-local.mjs",
     "dev": "npx --yes netlify-cli@27 dev",
+    "version:inject": "node scripts/inject-version.mjs",
     "upload:blobs": "node scripts/upload-site-blobs.mjs",
     "verify": "node test/verify.js"
   },

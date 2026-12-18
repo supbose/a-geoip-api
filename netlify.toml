@@ -8,7 +8,7 @@
   publish = "public"
   # 把 data/ 里的库复制到 .netlify/blobs/deploy/geoip/，Netlify 会把它上传为
   # deploy-specific Blobs（每次构建前该目录会被清空，必须在构建命令里生成）
-  command = "node scripts/stage-blobs.mjs"
+  command = "node scripts/inject-version.mjs && node scripts/stage-blobs.mjs"
   # 只改了仓库文档（README）/ 设计稿时不重新构建；其余变更一律构建。
   # 库文件（data/）与站点内容（public/，含 LICENSE.md）必须触发构建：
   # 库变更要靠 stage-blobs 写进 deploy store，站点文件直接决定对外页面，被跳过就更新不上线。
