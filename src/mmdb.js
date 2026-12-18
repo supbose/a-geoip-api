@@ -7,6 +7,8 @@
 
 const DATA_SECTION_SEPARATOR = 16;
 const METADATA_MAX_SIZE = 128 * 1024;
+// 单例：decode() 默认非流式、每次调用独立，复用避免每条 UTF-8 记录都构造 TextDecoder
+const utf8Decoder = new TextDecoder();
 const POINTER_VALUE_OFFSET = [0, 2048, 526336, 0];
 const MAX_DECODED_VALUES = 200000;
 const MARKER = new Uint8Array([
@@ -148,7 +150,7 @@ class Decoder {
     switch (type) {
       case T_UTF8: {
         const bytes = await this._read(p, size);
-        return [new TextDecoder().decode(bytes), p + size];
+        return [utf8Decoder.decode(bytes), p + size];
       }
       case T_DOUBLE:
         return [await this._f64(p), p + 8];
