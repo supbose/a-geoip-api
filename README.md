@@ -121,20 +121,23 @@ Blobs —— 不需要 `upload:blobs`，push 即部署即带库。cnb.cool 的�
 "geoCenter":{"latitude":"30.294300","longitude":"120.166300"}}}
 ```
 
-同一 IP 加 `lang=en`（字段名不变，仅值切为英文）：
+同一 IP 加 `lang=en`（字段名不变，仅值切为英文）。未显式指定 `db` 时英文模式默认走 `all`，
+因此同时拿到 mmdb 的坐标、原生英文名，以及中文运营商的英文译名：
 
 ```json
 {"code":200,"data":{"ip":"223.5.5.5","country":"China","province":"Zhejiang","city":"Hangzhou",
-"isp":"阿里巴巴anycast公共DNS","iana":"China","ianaEn":"CN","continent":"Asia","countryCode":"CN",
-"db":"qqwry","sources":{"country":"mmdb","countryCode":"qqwry","province":"mmdb","city":"mmdb","isp":"qqwry","continent":"mmdb"}}}
+"isp":"Alibaba Public DNS","iana":"China","ianaEn":"CN","continent":"Asia","countryCode":"CN",
+"db":"all","geoCenter":{"latitude":"30.294300","longitude":"120.166300"},
+"sources":{"country":"mmdb","countryCode":"qqwry","province":"mmdb","city":"mmdb","isp":"qqwry+map","continent":"mmdb","geoCenter":"mmdb"}}}
 ```
 
-纯真库有数据、City 库缺省市时，`lang=en` 会用内置映射表把中文地名翻成拼音：
+City 库缺省市时，由 `qqwry` + 内置映射表补齐拼音英文名（本地库全程离线，无外部翻译 API）：
 
 ```json
 {"code":200,"data":{"ip":"182.139.160.41","country":"China","province":"Sichuan","city":"Chengdu",
 "isp":"China Telecom","iana":"China","ianaEn":"CN","continent":"Asia","countryCode":"CN",
-"db":"qqwry","sources":{"country":"mmdb","countryCode":"qqwry","province":"qqwry+map","city":"qqwry+map","isp":"qqwry+map","continent":"mmdb"}}}
+"db":"all","geoCenter":{"latitude":"34.773200","longitude":"113.722000"},
+"sources":{"country":"mmdb","countryCode":"qqwry","province":"qqwry+map","city":"qqwry+map","isp":"qqwry+map","continent":"mmdb","geoCenter":"mmdb"}}}
 ```
 
 响应结构对齐 cz88：成功 `code:200` + `data`（camelCase）；失败 `code:<状态码>` + `errorCode`。
@@ -144,7 +147,7 @@ Blobs —— 不需要 `upload:blobs`，push 即部署即带库。cnb.cool 的�
 | 参数 | 说明 |
 | --- | --- |
 | 路径段 / `ip` | 要查询的地址；两者都不给则查访问者自己 |
-| `db`（别名 `source`） | 数据源：`qqwry`（默认，纯真）、`ip2region`、`mmdb`、`all`（三库合并） |
+| `db`（别名 `source`） | 数据源：`qqwry`、`ip2region`、`mmdb`、`all`（三库合并）。默认 `qqwry`；**`lang=en` 且未显式指定时默认 `all`**（信息最全）。显式指定一律尊重，不被 `lang` 覆盖 |
 | `lang` | 语言：`zh`（默认，中文）、`en`（国家/省/市/大洲取英文名；City 缺英文时用内置映射表翻中文地名，均未命中保留中文）；其他值报 400 `INVALID_LANG` |
 | `type` | `ip4` / `ip6`，校验地址族：显式 IP 不符报 400 `IP_VERSION_MISMATCH`，访问者连接不符报 404 `IP_VERSION_NOT_FOUND` |
 
@@ -158,11 +161,13 @@ Blobs —— 不需要 `upload:blobs`，push 即部署即带库。cnb.cool 的�
 （移动/联通/电信/广电/铁通）。三个来源都没有国家信息才返回 404。
 
 `lang=en` 时国家/省/市/大洲优先取 City 的 `names.en`（如 `China` / `Zhejiang` / `Hangzhou` / `Asia`）；
-City 缺英文时按上述优先级回退中文，再用内置映射表（`src/zh-en-map.js`，34 省级 + 383 地级市 + 常见国家与运营商）
-把中文翻译成拼音英文名（四川→Sichuan、成都→Chengdu、中国电信→China Telecom），未收录则保留中文、不虚构。
-`db` 不含 `mmdb` 时会补查一次 City 库专取英文，不改变 `NOT_FOUND` 判定。
-译名口径：拼音；港澳台写作 `Hong Kong, China` / `Macao, China` / `Taiwan, China`。
-`countryCode` / `ianaEn`（国家码）、`districts`、`geoCenter` 不受 `lang` 影响。
+City 缺英文时按上述优先级回退中文，再用内置映射表（`src/zh-en-map.js`，34 省级 + 383 地级市 + 40 国外地名 + 32 国家 + 26 运营商）
+把中文翻成英文名：国内地名用拼音（四川→Sichuan、成都→Chengdu），国外地名用通行英文名
+（加利福尼亚州→California、圣克拉拉→Santa Clara、山景城→Mountain View、平壤→Pyongyang），
+运营商含 Google/OpenDNS/Cloudflare/阿里云等（中国电信→China Telecom、谷歌公司DNS服务器→Google Public DNS）。
+`districts`（区县）同样参与翻译。未收录则保留中文、不虚构。`db` 不含 `mmdb` 时会补查一次 City 库专取英文，不改变 `NOT_FOUND` 判定。
+译名口径：国内拼音；港澳台写作 `Hong Kong, China` / `Macao, China` / `Taiwan, China`。
+`countryCode` / `ianaEn`（国家码）、`geoCenter` 不受 `lang` 影响；`districts` 值受 `lang` 影响。
 
 `data.sources` 逐字段标注本次取值来自哪个库（值为 `qqwry` / `ip2region` / `mmdb` / `mmdb-asn` / `fallback`；
 经映射表翻译的字段标为 `<库>+map`，如 `qqwry+map`；未命中的维度不列出）。`db=all` 时不同维度可能来自不同库——例如行政区取自纯真、坐标取自 GeoLite2——
@@ -185,5 +190,6 @@ GEOIP_SOURCE_DIR=data GEOIP_CITY=data/GeoLite2-City.mmdb GEOIP_ASN=data/GeoLite2
 ```
 
 覆盖：healthz（含 ip2region 段数）、路径/query/访问者 IP 三种输入、CORS 与 CDN 缓存头、
-404/400/405、OPTIONS、IPv4 优先级、IPv6 查询、`lang` 英/中切换与回退、中文地名映射翻译与 `+map` 来源标注，
-以及 **qqwry-only** 与 **ip2region-only** 两种精简模式。本机 40 项全通过。
+404/400/405、OPTIONS、IPv4 优先级、IPv6 查询、`lang` 英/中切换与回退、中文地名映射翻译与 `+map` 来源标注、
+英文模式默认库切换（`en`→`all`、显式 `db` 优先）、国外省市/区县/ISP 翻译，
+以及 **qqwry-only** 与 **ip2region-only** 两种精简模式。本机 44 项全通过。

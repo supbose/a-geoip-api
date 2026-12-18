@@ -177,7 +177,7 @@
       <thead><tr><th data-i18n="thParam">参数</th><th data-i18n="thValues">可选值</th><th data-i18n="thDesc">说明</th></tr></thead>
       <tbody>
         <tr><td><code>ip</code></td><td>IPv4 / IPv6</td><td data-i18n-html="ipDesc">路径段或 <code>?ip=</code> 二选一；都不给则查访问者自己</td></tr>
-        <tr><td data-i18n-html="dbAliasCell"><code>db</code><br>（别名 <code>source</code>）</td><td data-i18n-html="dbValuesCell"><code>qqwry</code>（默认）<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code></td><td data-i18n-html="dbDesc">数据源；<code>all</code> 为三库按维度合并，逐字段由 <code>sources</code> 标注来源</td></tr>
+        <tr><td data-i18n-html="dbAliasCell"><code>db</code><br>（别名 <code>source</code>）</td><td data-i18n-html="dbValuesCell"><code>qqwry</code>（默认）<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code></td><td data-i18n-html="dbDesc">数据源；<code>all</code> 为三库按维度合并，逐字段由 <code>sources</code> 标注来源；<code>lang=en</code> 且未指定时默认 <code>all</code></td></tr>
         <tr><td><code>lang</code></td><td data-i18n-html="langValuesCell"><code>zh</code>（默认）<br><code>en</code></td><td data-i18n-html="langDesc">地名语言；<code>en</code> 时国家/省/市/大洲取英文名，City 缺英文时把中文地名译成拼音（如四川→Sichuan），均未命中保留中文，非法值报 400</td></tr>
         <tr><td><code>type</code></td><td><code>ip4</code><br><code>ip6</code></td><td data-i18n-html="typeDesc">校验地址族：显式 IP 不符报 400，访问者连接不符报 404</td></tr>
       </tbody>
@@ -211,7 +211,7 @@
     <div class="code"><pre id="api-request" data-i18n="loading">加载中…</pre></div>
     <div class="code"><pre id="api-health" data-i18n="loading">加载中…</pre></div>
     <p class="note" data-i18n-html="apiNote">
-      面板里的请求与响应就是左侧这次检测的真实结果；默认数据源 <b>纯真库（qqwry）</b>，
+      面板里的请求与响应就是左侧这次检测的真实结果；默认数据源 <b>纯真库（qqwry）</b>（<b>lang=en</b> 且未指定时默认 <b>all</b>），
       <b>db=qqwry | ip2region | mmdb | all</b> 切换，<b>lang=zh | en</b> 切换地名语言，<b>type=ip4 | ip6</b> 校验地址族。<br>
       留空 <b>/api/geoip</b> 查访问者自己；查不到 <b>404 + errorCode NOT_FOUND</b>；
       districts 仅纯真命中有值；geoCenter 仅 db 含 mmdb 时提供。
@@ -273,9 +273,9 @@ const T = {
     ipDesc: `路径段或 <code>?ip=</code> 二选一；都不给则查访问者自己`,
     dbAliasCell: `<code>db</code><br>（别名 <code>source</code>）`,
     dbValuesCell: `<code>qqwry</code>（默认）<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code>`,
-    dbDesc: `数据源；<code>all</code> 为三库按维度合并，逐字段由 <code>sources</code> 标注来源`,
+    dbDesc: `数据源；<code>all</code> 为三库按维度合并，逐字段由 <code>sources</code> 标注来源；<code>lang=en</code> 且未指定时默认 <code>all</code>`,
     langValuesCell: `<code>zh</code>（默认）<br><code>en</code>`,
-    langDesc: `地名语言；<code>en</code> 时国家/省/市/大洲取英文名，City 缺英文时把中文地名译成拼音（如四川→Sichuan），均未命中保留中文，非法值报 400`,
+    langDesc: `地名语言；<code>en</code> 时国家/省/市/大洲取英文名，City 缺英文时按内置映射表翻译（国内拼音如四川→Sichuan，国外如加州→California、ISP 如谷歌→Google Public DNS），均未命中保留中文，非法值报 400`,
     typeDesc: `校验地址族：显式 IP 不符报 400，访问者连接不符报 404`,
     docsResponse: `响应结构`,
     respP: `成功返回 <code>{"code":200,"data":{...}}</code>；失败返回 <code>{"code":状态码,"errorCode":"...","error":"..."}</code>。跨域 <code>Access-Control-Allow-Origin: *</code>；显式 IP 查询走 CDN 缓存，查访问者自己不缓存。`,
@@ -286,7 +286,7 @@ const T = {
     err1: `IP 地址非法`, err2: `db、type 或 lang 取值不支持`,
     err3: `显式 IP 与 type 指定的地址族不符`, err4: `库中查不到该 IP`,
     err5: `访问者连接没有 type 指定的地址族`, err6: `函数内部错误 / 库未加载（healthz）`,
-    apiNote: `面板里的请求与响应就是左侧这次检测的真实结果；默认数据源 <b>纯真库（qqwry）</b>，<b>db=qqwry | ip2region | mmdb | all</b> 切换，<b>lang=zh | en</b> 切换地名语言，<b>type=ip4 | ip6</b> 校验地址族。<br>留空 <b>/api/geoip</b> 查访问者自己；查不到 <b>404 + errorCode NOT_FOUND</b>；districts 仅纯真命中有值；geoCenter 仅 db 含 mmdb 时提供。<b>sources</b> 标注各字段来自哪个库；db=all 时行政区与坐标可能来自不同库。`,
+    apiNote: `面板里的请求与响应就是左侧这次检测的真实结果；默认数据源 <b>纯真库（qqwry）</b>（<b>lang=en</b> 且未指定时默认 <b>all</b>），<b>db=qqwry | ip2region | mmdb | all</b> 切换，<b>lang=zh | en</b> 切换地名语言，<b>type=ip4 | ip6</b> 校验地址族。<br>留空 <b>/api/geoip</b> 查访问者自己；查不到 <b>404 + errorCode NOT_FOUND</b>；districts 仅纯真命中有值；geoCenter 仅 db 含 mmdb 时提供。<b>sources</b> 标注各字段来自哪个库；db=all 时行政区与坐标可能来自不同库。`,
     footTitle: `数据来源与协议`,
     footGeo: `GeoLite2 City/ASN · <a href="https://www.maxmind.com/en/geolite-free-ip-geolocation-data" target="_blank" rel="noopener">MaxMind</a> · 协议 <a href="https://www.maxmind.com/en/geolite2/eula" target="_blank" rel="noopener">GeoLite EULA</a>`,
     footQq: `qqwry.ipdb · <a href="https://www.cz88.net/geo-public" target="_blank" rel="noopener">纯真 CZ88</a> · 协议 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>`,
@@ -318,9 +318,9 @@ const T = {
     ipDesc: `Path segment or <code>?ip=</code>; omit both to look up the visitor`,
     dbAliasCell: `<code>db</code><br>(alias <code>source</code>)`,
     dbValuesCell: `<code>qqwry</code> (default)<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code>`,
-    dbDesc: `Data source; <code>all</code> merges by dimension, each field tagged in <code>sources</code>`,
+    dbDesc: `Data source; <code>all</code> merges by dimension, each field tagged in <code>sources</code>; defaults to <code>all</code> when <code>lang=en</code> and db is omitted`,
     langValuesCell: `<code>zh</code> (default)<br><code>en</code>`,
-    langDesc: `Place names; <code>en</code> uses English country/province/city/continent, otherwise transliterates Chinese names (e.g. Sichuan), keeping Chinese if no match. Invalid values return 400`,
+    langDesc: `Place names; <code>en</code> uses English country/province/city/continent, else translates via built-in map (Chinese pinyin e.g. Sichuan, foreign e.g. California, ISP e.g. Google Public DNS), keeping Chinese if no match. Invalid values return 400`,
     typeDesc: `Address family check: explicit IP mismatch → 400, visitor mismatch → 404`,
     docsResponse: `Response`,
     respP: `Success: <code>{"code":200,"data":{...}}</code>; failure: <code>{"code":status,"errorCode":"...","error":"..."}</code>. CORS <code>Access-Control-Allow-Origin: *</code>; explicit IPs are CDN-cached, the visitor's own IP is not.`,
@@ -331,7 +331,7 @@ const T = {
     err1: `Invalid IP address`, err2: `Unsupported db, type or lang value`,
     err3: `Explicit IP does not match the requested address family`, err4: `IP not found in any database`,
     err5: `Visitor connection has no address of the requested family`, err6: `Internal error / databases not loaded (healthz)`,
-    apiNote: `The request and response below are the real result of the lookup on the left. Default source is <b>qqwry</b>; switch with <b>db=qqwry | ip2region | mmdb | all</b>, switch place names with <b>lang=zh | en</b>, and check the address family with <b>type=ip4 | ip6</b>.<br>Leave <b>/api/geoip</b> empty to look up the visitor; a miss returns <b>404 + errorCode NOT_FOUND</b>; districts only when qqwry hits; geoCenter only when db includes mmdb. <b>sources</b> tags each field's origin; with db=all the administrative area and coordinates may come from different databases.`,
+    apiNote: `The request and response below are the real result of the lookup on the left. Default source is <b>qqwry</b> (defaults to <b>all</b> when <b>lang=en</b> and db is omitted); switch with <b>db=qqwry | ip2region | mmdb | all</b>, switch place names with <b>lang=zh | en</b>, and check the address family with <b>type=ip4 | ip6</b>.<br>Leave <b>/api/geoip</b> empty to look up the visitor; a miss returns <b>404 + errorCode NOT_FOUND</b>; districts only when qqwry hits; geoCenter only when db includes mmdb. <b>sources</b> tags each field's origin; with db=all the administrative area and coordinates may come from different databases.`,
     footTitle: `Data sources & licenses`,
     footGeo: `GeoLite2 City/ASN · <a href="https://www.maxmind.com/en/geolite-free-ip-geolocation-data" target="_blank" rel="noopener">MaxMind</a> · License <a href="https://www.maxmind.com/en/geolite2/eula" target="_blank" rel="noopener">GeoLite EULA</a>`,
     footQq: `qqwry.ipdb · <a href="https://www.cz88.net/geo-public" target="_blank" rel="noopener">CZ88</a> · License <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>`,
