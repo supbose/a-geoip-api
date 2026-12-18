@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.14] - 2026-12-18
+### 📝 文档更新
+
+- [1ab77a7](/-/commit/1ab77a7fa199d4f49b70d246ce0b4a0862b7227f) 文档(.workbuddy): 修正 LICENSE 中数据来源说明的事实错误 (.workbuddy/memory/2026-12-18.md, data/LICENSE.md, public/LICENSE.md)
+
 ## [1.0.13] - 2026-12-18
 ### 🚀 新增功能
 
