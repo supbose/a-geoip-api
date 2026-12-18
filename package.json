@@ -13,10 +13,10 @@
     "bench": "node bench/load.js",
     "deploy": "node scripts/deploy-local.mjs",
     "dev": "npx --yes netlify-cli@27 dev",
-    "version:inject": "node scripts/inject-version.mjs",
     "upload:blobs": "node scripts/upload-site-blobs.mjs",
-    "verify": "node test/verify.js"
+    "verify": "node test/verify.js",
+    "version:inject": "node scripts/inject-version.mjs"
   },
   "type": "module",
-  "version": "1.0.11"
+  "version": "1.0.12"
 }

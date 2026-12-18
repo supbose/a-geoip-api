@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.12] - 2026-12-18
+### 🚀 新增功能
+
+- [d01286d](/-/commit/d01286d0cdf19f22d0a291ab47aa691d8d910404) 新增(.workbuddy): 增加版本注入脚本并配置 Netlify 构建流程 (.workbuddy/memory/2026-12-18.md, netlify.toml, package.json, public/index.html, scripts/inject-version.mjs)
+- [8becb41](/-/commit/8becb413ef4cdf8c3735b94693320e1558585aec) 新增(core): feat+test: lang=en 翻译国外省市/区县/ISP，默认库切换与回退用例 (src/lookup.js, test/verify.js)
+- [91fe440](/-/commit/91fe440b41d41fe8d71a6e4717cec4d62cbc201b) 新增(core): 映射表补国外省市/区县(40)与 ISP(26)，translateRegion 支持多表 (src/zh-en-map.js)
+- [5f91369](/-/commit/5f9136970ceb2c0a72fbc08f3fc302aa2c29a6b0) 新增(netlify): lang=en 未指定 db 时默认 all，显式 db 优先 (netlify/functions/geoip.mjs)
+
+### 📝 文档更新
+
+- [0b5b107](/-/commit/0b5b107944b2425c34d07d09eea663650f75427f) 文档(public): 纯真署名加部分限定，LICENSE 保留官网原文并说明变体 (data/LICENSE.md, public/LICENSE.md, public/index.html)
+- [e59a805](/-/commit/e59a8053f357c0673091ec39575236084a6ffb8b) 文档(README.md): 澄清字段来源由 lang 决定而非 db（省/市与坐标来源） (README.md, public/index.html)
+- [97778d7](/-/commit/97778d78394edb400e6d932ffb882f450ed3744f) 文档(README.md): 说明 lang=en 默认 all 库与国外地名/ISP 翻译 (README.md, public/index.html)
+
 ## [1.0.11] - 2026-12-18
 ### 🚀 新增功能
 
