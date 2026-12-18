@@ -173,6 +173,52 @@ await check('lang=en 缺英文时回退中文（db=all，8.8.8.8 城市无英文
   expect(typeof body.data.country === 'string' && body.data.country !== '', JSON.stringify(body.data));
 });
 
+await check('lang=en 中文省市翻译为拼音（四川/成都 → Sichuan/Chengdu）', async () => {
+  const r = await call('https://site.test/api/geoip/182.139.160.41?lang=en');
+  const body = await r.json();
+  expect(body.code === 200, JSON.stringify(body));
+  const d = body.data;
+  expect(d.province === 'Sichuan' && d.city === 'Chengdu', JSON.stringify(d));
+  expect(d.isp === 'China Telecom', JSON.stringify(d.isp));
+  expect(d.country === 'China' && d.iana === 'China', JSON.stringify(d));
+});
+
+await check('lang=en 翻译来源标 +map，未命中字段不变', async () => {
+  const r = await call('https://site.test/api/geoip/182.139.160.41?lang=en');
+  const d = (await r.json()).data;
+  expect(d.sources.province === 'qqwry+map' && d.sources.city === 'qqwry+map', JSON.stringify(d.sources));
+  expect(d.sources.isp === 'qqwry+map', JSON.stringify(d.sources));
+  // 国家来自 mmdb 原生英文名，不应标 +map
+  expect(d.sources.country === 'mmdb', JSON.stringify(d.sources));
+});
+
+await check('lang=en 带行政后缀的中文地名也能翻译（自治州归一）', async () => {
+  const r = await call('https://site.test/api/geoip/223.5.5.5?lang=en');
+  const d = (await r.json()).data;
+  expect(d.province === 'Zhejiang' && d.city === 'Hangzhou', JSON.stringify(d));
+});
+
+await check('lang=en mmdb 缺国家时中文国家也翻译（1.1.1.1 → Australia）', async () => {
+  const r = await call('https://site.test/api/geoip/1.1.1.1?db=qqwry&lang=en');
+  const d = (await r.json()).data;
+  expect(d.country === 'Australia' && d.iana === 'Australia', JSON.stringify(d));
+  expect(d.sources.country === 'qqwry+map', JSON.stringify(d.sources));
+});
+
+await check('lang=en 未收录的外国地名保留中文，不虚构', async () => {
+  const r = await call('https://site.test/api/geoip/8.8.8.8?lang=en');
+  const d = (await r.json()).data;
+  expect(d.city && /[一-龥]/.test(d.city), `应保留中文：${d.city}`);
+  expect(d.sources.city === 'qqwry', JSON.stringify(d.sources));
+});
+
+await check('lang=zh 不受翻译层影响（默认中文原样）', async () => {
+  const r = await call('https://site.test/api/geoip/182.139.160.41');
+  const d = (await r.json()).data;
+  expect(d.province === '四川' && d.city === '成都' && d.isp === '中国电信', JSON.stringify(d));
+  expect(!String(d.sources.province || '').includes('+map'), JSON.stringify(d.sources));
+});
+
 await check('lang 非法 → 400 INVALID_LANG', async () => {
   const r = await call('https://site.test/api/geoip/1.1.1.1?lang=fr');
   const body = await r.json();
