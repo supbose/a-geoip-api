@@ -80,7 +80,7 @@
   .qbar input{flex:1; padding:12px 15px; border-radius:10px; border:1px solid var(--line); background:var(--input); color:var(--ink); font:inherit; outline:none; min-width:0}
   .qbar input::placeholder{color:#6e6888}
   .qbar input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-  .qbar button{padding:0 20px; min-width:86px; border-radius:10px; border:0; background:linear-gradient(180deg,var(--accent),#6a4df0); color:#fff; font:inherit; font-weight:600; cursor:pointer}
+  .qbar button{padding:0 18px; min-width:132px; border-radius:10px; border:0; background:linear-gradient(180deg,var(--accent),#6a4df0); color:#fff; font:inherit; font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer}
   .qbar button:disabled{opacity:.75; cursor:default}
   .qbar button.loading::before{content:''; display:inline-block; width:13px; height:13px; margin-right:7px; vertical-align:-2px; border:2px solid rgba(255,255,255,.45); border-top-color:#fff; border-radius:50%; animation:btnspin .7s linear infinite}
   @keyframes btnspin{to{transform:rotate(360deg)}}
@@ -317,24 +317,49 @@ function fail(err) {
   geoEl.hidden = true;
 }
 
-async function getJson(url) {
+async function getJson(url, onStage) {
   const res = await fetch(url, { cache: 'no-store' });
+  if (onStage) onStage('解析中');
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(payload.error || `HTTP ${res.status}`);
   return payload.data;
+}
+
+let loadStart = 0;
+let loadTimer = null;
+let loadStage = '连接中';
+
+/** 按钮文案 = 真实阶段 + 真实经过秒数（performance.now 计时，非假数据）。 */
+function paintLoading() {
+  const sec = ((performance.now() - loadStart) / 1000).toFixed(1);
+  el('go-label').textContent = `${loadStage} ${sec}s`;
+}
+
+function setStage(stage) {
+  loadStage = stage;
+  paintLoading();
 }
 
 function setLoading(on) {
   btn.disabled = on;
   btn.classList.toggle('loading', on);
   btn.setAttribute('aria-busy', String(on));
-  el('go-label').textContent = on ? '查询中' : '查询';
+  if (on) {
+    loadStage = '连接中';
+    loadStart = performance.now();
+    paintLoading();
+    loadTimer = setInterval(paintLoading, 100);
+  } else {
+    clearInterval(loadTimer);
+    loadTimer = null;
+    el('go-label').textContent = '查询';
+  }
 }
 
 async function loadSelf() {
   setLoading(true);
   try {
-    render(await getJson(`${location.origin}/api/geoip`), '你的 IP');
+    render(await getJson(`${location.origin}/api/geoip`, setStage), '你的 IP');
   } catch (err) {
     fail(err);
   } finally {
@@ -345,7 +370,7 @@ async function loadSelf() {
 async function query(url, label) {
   setLoading(true);
   try {
-    const data = await getJson(url);
+    const data = await getJson(url, setStage);
     render(data, label);
   } catch (err) {
     fail(err);
