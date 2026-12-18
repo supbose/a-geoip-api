@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.10] - 2026-12-18
+### 🚀 新增功能
+
+- [fb4c726](/-/commit/fb4c726dc59afd38e152d4a6ddccb545d5578a3a) 新增(public): 页面文案中英双语，按访问地自动切换界面语言 (public/index.html)
+- [9200431](/-/commit/9200431baf73938cc2c488011e024ebc48023cec) 新增(public): 首页加中/EN 语言切换控件 (public/index.html)
+- [f34804e](/-/commit/f34804e993ebc21c8e73ebbb225f075afa08b85f) 新增(netlify): 接口支持 lang 参数，非法值报 400 INVALID_LANG (netlify/functions/geoip.mjs)
+- [fbf02b7](/-/commit/fbf02b75fba94afd959703e2b66080754fcbadac) 新增(core): lookup 支持 lang=en 英文字段，缺英文回退中文 (src/lookup.js)
+
+### 🩹 修复 Bug
+
+- [ec40953](/-/commit/ec40953e258f0032ce04bd7119ae245981bfb33a) 修复(public): 英文提示语中残留的中文 中/EN 改为 ZH/EN (public/index.html)
+
+### 📝 文档更新
+
+- [a41600d](/-/commit/a41600d32fac23d854f49e26d236f77d7694cae4) 文档(.workbuddy): 更新工作记忆文档记录多语言功能开发过程 (.workbuddy/memory/2026-12-18.md)
+- [ed82845](/-/commit/ed82845730d243c71105e052852ef374f4f5979a) 文档(README.md): README 补充 lang 参数、英文字段示例与 INVALID_LANG (README.md)
+
+### ✅ 测试用例
+
+- [8c4d42d](/-/commit/8c4d42dc887dfa0cc35c34612fda25df70c8a863) 测试(tests): 补充 lang 参数英文字段、回退与 400 自检 (test/verify.js)
+
 ## [1.0.9] - 2026-12-18
 ### 🚀 新增功能
 
