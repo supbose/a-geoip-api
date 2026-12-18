@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.9] - 2026-12-18
+### 🚀 新增功能
+
+- [099a038](/-/commit/099a0383fb6fa59d28f33317735e4a5ccf6b40c3) 新增(.workbuddy): 查询按钮显示真实耗时与阶段 (.workbuddy/memory/2026-12-18.md, public/index.html)
+- [3b3fffc](/-/commit/3b3fffcd06057d7a796ac18e6f75b5910627bc7c) 新增(.workbuddy): 查询按钮加 loading 状态 (.workbuddy/memory/2026-12-18.md, public/index.html)
+
+### 🩹 修复 Bug
+
+- [e46dbc5](/-/commit/e46dbc5107f00a187bf14a1c0f0ff79067fde566) 修复(.workbuddy): 移除首页无效的 IPv4-only 探测请求 (.workbuddy/memory/2026-12-18.md, public/index.html)
+
+### 📝 文档更新
+
+- [119d56b](/-/commit/119d56bc043ff97deb9aabbff5f23e3134870a61) 文档(.workbuddy): 更新工作日志中的 commit 标识 (.workbuddy/memory/2026-12-18.md)
+- [b271353](/-/commit/b2713536acddfd3a494648037efe0a72908424ce) 文档(.workbuddy): 更新工作日志中的 commit 标识 (.workbuddy/memory/2026-12-18.md)
+- [bb77378](/-/commit/bb773783c8f3ae646922cd3bef5f9cefa47e3998) 文档(.workbuddy): 更新工作日志中的 commit 标识 (.workbuddy/memory/2026-12-18.md)
+
 ## [1.0.8] - 2026-12-18
 ### 🚀 新增功能
 
