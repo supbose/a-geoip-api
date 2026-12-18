@@ -36,6 +36,7 @@
   .gh-link svg{width:18px; height:18px; fill:currentColor}
 
   .cols{max-width:1040px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); gap:20px; align-items:start}
+  .main-col{display:grid; gap:20px; align-content:start; min-width:0}
   .card{
     background:var(--card); border:1px solid var(--line); border-radius:20px; padding:26px 28px;
     box-shadow:0 24px 60px rgba(0,0,0,.35); backdrop-filter:blur(10px);
@@ -63,6 +64,17 @@
   .kv strong.gold{color:var(--gold)}
 
   .geo{margin:12px 2px 0; color:var(--dim); font-size:12.5px}
+
+  .docs h3{margin:0 0 10px; font-size:13px; letter-spacing:.04em; color:var(--muted); font-weight:600}
+  .docs h3:not(:first-child){margin-top:22px}
+  .docs p{margin:0 0 10px; color:var(--muted); font-size:13px}
+  .docs ul{margin:0; padding-left:18px; color:var(--muted); font-size:13px}
+  .docs li{margin:5px 0}
+  .docs code{font:12.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; color:#c9bdff; background:var(--accent-soft); padding:2px 6px; border-radius:6px; word-break:break-all}
+  .docs .api-table{width:100%; border-collapse:collapse; font-size:12.5px}
+  .docs .api-table th,.docs .api-table td{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; color:var(--muted)}
+  .docs .api-table th{color:var(--dim); font-weight:600; background:rgba(255,255,255,.02); white-space:nowrap}
+  .docs .api-table code{font-size:12px}
 
   .qbar{display:flex; gap:10px; margin-top:18px}
   .qbar input{flex:1; padding:12px 15px; border-radius:10px; border:1px solid var(--line); background:var(--input); color:var(--ink); font:inherit; outline:none; min-width:0}
@@ -112,6 +124,7 @@
 </header>
 
 <div class="cols">
+  <div class="main-col">
   <section class="card" id="main" aria-labelledby="mine">
     <div class="hero">
       <h2 id="mine">你的 IP</h2>
@@ -137,6 +150,49 @@
     </form>
     <p class="hint">留空查询当前 IP · 同一 IP 命中 CDN 后不到达函数 · 当前 IP 的响应不缓存</p>
   </section>
+
+  <section class="card docs" aria-labelledby="usage">
+    <h2 id="usage">接口说明</h2>
+    <h3>请求方式</h3>
+    <ul>
+      <li><code>GET /api/geoip/{ip}</code> — 查询指定 IP，路径形式</li>
+      <li><code>GET /api/geoip?ip={ip}</code> — 查询指定 IP，query 形式</li>
+      <li><code>GET /api/geoip</code> — 查询访问者自己的 IP</li>
+      <li><code>GET /api/geoip/healthz</code> — 查看已加载库与节点数</li>
+    </ul>
+
+    <h3>查询参数</h3>
+    <table class="api-table">
+      <thead><tr><th>参数</th><th>可选值</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>ip</code></td><td>IPv4 / IPv6</td><td>路径段或 <code>?ip=</code> 二选一；都不给则查访问者自己</td></tr>
+        <tr><td><code>db</code><br>（别名 <code>source</code>）</td><td><code>qqwry</code>（默认）<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code></td><td>数据源；<code>all</code> 为三库按维度合并，逐字段由 <code>sources</code> 标注来源</td></tr>
+        <tr><td><code>type</code></td><td><code>ip4</code><br><code>ip6</code></td><td>校验地址族：显式 IP 不符报 400，访问者连接不符报 404</td></tr>
+      </tbody>
+    </table>
+
+    <h3>响应结构</h3>
+    <p>成功返回 <code>{"code":200,"data":{...}}</code>；失败返回 <code>{"code":状态码,"errorCode":"...","error":"..."}</code>。跨域 <code>Access-Control-Allow-Origin: *</code>；显式 IP 查询走 CDN 缓存，查访问者自己不缓存。</p>
+    <ul>
+      <li><code>data.db</code> 本次实际数据源；<code>data.sources</code> 逐字段来源（<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>）</li>
+      <li><code>data.districts</code>（区县）仅纯真命中有值；<code>data.geoCenter</code>（坐标）仅 <code>db</code> 含 <code>mmdb</code> 时提供</li>
+      <li><code>iana</code> 国家中文名、<code>ianaEn</code> 国家码；区划编码无数据来源，不输出</li>
+    </ul>
+
+    <h3>错误码</h3>
+    <table class="api-table">
+      <thead><tr><th>状态码</th><th>errorCode</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td>400</td><td><code>INVALID_IP</code></td><td>IP 地址非法</td></tr>
+        <tr><td>400</td><td><code>INVALID_DB</code> / <code>INVALID_TYPE</code></td><td>db 或 type 取值不支持</td></tr>
+        <tr><td>400</td><td><code>IP_VERSION_MISMATCH</code></td><td>显式 IP 与 type 指定的地址族不符</td></tr>
+        <tr><td>404</td><td><code>NOT_FOUND</code></td><td>库中查不到该 IP</td></tr>
+        <tr><td>404</td><td><code>IP_VERSION_NOT_FOUND</code></td><td>访问者连接没有 type 指定的地址族</td></tr>
+        <tr><td>500 / 503</td><td>—</td><td>函数内部错误 / 库未加载（healthz）</td></tr>
+      </tbody>
+    </table>
+  </section>
+  </div>
 
   <aside class="card" aria-labelledby="api">
     <h2 id="api">API</h2>
