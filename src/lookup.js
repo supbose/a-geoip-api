@@ -21,6 +21,9 @@
  */
 
 import { parseIp } from './ipaddr.js';
+import {
+  COUNTRY_EN, PROVINCE_EN, CITY_EN, translateRegion, translateIsp,
+} from './zh-en-map.js';
 
 export const DB_MODES = ['qqwry', 'ip2region', 'mmdb', 'all'];
 
@@ -220,6 +223,31 @@ export class GeoLookup {
     data.continent = continent;
     data.countryCode = countryCode;
     data.db = db;
+
+    // lang=en 翻译层：GeoLite2 有英文名时上面已取到，这里只翻译仍是中文的值。
+    // 命中映射则更新字段并把来源标记为 "<原库>+map"，未命中保留中文、来源不变。
+    if (wantEn) {
+      const zhFields = [
+        ['country', (v) => translateRegion(v, COUNTRY_EN), countrySrc],
+        ['province', (v) => translateRegion(v, PROVINCE_EN), provinceSrc],
+        ['city', (v) => translateRegion(v, CITY_EN), citySrc],
+      ];
+      for (const [field, translate, src] of zhFields) {
+        const en = translate(data[field]);
+        if (en) {
+          data[field] = en;
+          if (src) sources[field] = `${src}+map`;
+        }
+      }
+      // iana 与国家同义（cz88 风格），同步翻译后的国家名
+      data.iana = data.country;
+      // 运营商：包含匹配，命中则标记来源
+      const ispEn = translateIsp(data.isp);
+      if (ispEn) {
+        data.isp = ispEn;
+        if (ispSrc) sources.isp = `${ispSrc}+map`;
+      }
+    }
 
     const location = cityValue && cityValue.location;
     if (location && typeof location.latitude === 'number' && typeof location.longitude === 'number') {
