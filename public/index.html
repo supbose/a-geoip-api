@@ -50,6 +50,7 @@
     background:linear-gradient(95deg,var(--ip-from) 35%,var(--ip-to) 100%);
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
+  .hero .ip.compact{font-size:34px}
   .hero .ip-alt{margin:-2px 0 10px; color:var(--dim); font:12.5px/1.6 ui-monospace,Consolas,monospace; word-break:break-all}
   .hero .loc{margin:0 0 14px; font-size:16px; color:var(--muted)}
   .hero .loc b{color:var(--ink); font-weight:600}
@@ -109,11 +110,13 @@
   @media (max-width:880px){
     .cols{grid-template-columns:1fr}
     .hero .ip{font-size:34px}
+    .hero .ip.compact{font-size:26px}
   }
   @media (max-width:520px){
     body{padding:20px 14px 34px}
     .card{padding:20px 18px}
     .hero .ip{font-size:28px}
+    .hero .ip.compact{font-size:22px}
     .qbar{flex-wrap:wrap}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -396,6 +399,15 @@ function place(d) {
   return [d.country, d.province, d.city, d.districts].filter(Boolean).join(' · ');
 }
 
+/** 顶部大字展示用：过长 IPv6 折叠中段；完整地址仍保留在 title 与下方 curl 面板。 */
+function shortIp(ip) {
+  const s = String(ip || '');
+  if (!s.includes(':') || s.length <= 24) return s;
+  const parts = s.split(':');
+  if (parts.length < 6) return s;
+  return `${parts.slice(0, 4).join(':')}:…:${parts[parts.length - 1]}`;
+}
+
 /** API 面板：用这次真实的请求与响应渲染，而不是写死示例。 */
 function renderApi(data) {
   if (!data || !data.ip) return;
@@ -413,7 +425,13 @@ function render(data, labelKey) {
   const t = T[lang];
   card.classList.remove('err');
   title.textContent = t[labelKey] || labelKey;
-  ipEl.textContent = data.ip || '—';
+  const fullIp = data.ip ? String(data.ip) : '';
+  const shownIp = shortIp(fullIp) || '—';
+  ipEl.textContent = shownIp;
+  const folded = fullIp !== '' && shownIp !== fullIp;
+  ipEl.classList.toggle('compact', folded);
+  if (folded) ipEl.title = fullIp;
+  else ipEl.removeAttribute('title');
 
   const isV6 = String(data.ip || '').includes(':');
   if (isV6) {
@@ -456,6 +474,8 @@ function render(data, labelKey) {
 function fail(err) {
   card.classList.add('err');
   ipEl.textContent = '—';
+  ipEl.classList.remove('compact');
+  ipEl.removeAttribute('title');
   ipAlt.hidden = true;
   locEl.textContent = err.message;
   chipsEl.innerHTML = '';
