@@ -229,10 +229,6 @@ const geoEl = el('geo');
 const btn = el('go');
 const title = el('mine');
 
-// 可选：IPv4-only 探测入口（需要 A 记录指向 75.2.60.5 且代理为 DNS only）。
-// 配好后这里能拿到真实 IPv4，作为主位展示，IPv6 退到下方小字；未配置时自动忽略。
-const V4_PROBE_HOST = 'v4.qsw.us.ci';
-
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** JSON 语法高亮（输入是对象，输出 HTML）。 */
@@ -266,18 +262,14 @@ function renderApi(data) {
     `<span class="c">$</span> curl "${esc(url)}"\n\n` + highlightJson({ code: 200, data });
 }
 
-function render(data, label, opt = {}) {
+function render(data, label) {
   card.classList.remove('err');
   title.textContent = label;
   ipEl.textContent = data.ip || '—';
 
   const isV6 = String(data.ip || '').includes(':');
-  const v6ip = opt.v6ip && opt.v6ip !== data.ip ? opt.v6ip : null;
-  if (v6ip) {
-    ipAlt.textContent = `IPv6 ${v6ip}`;
-    ipAlt.hidden = false;
-  } else if (isV6) {
-    ipAlt.textContent = 'IPv4 未检测到 · 本次连接为 IPv6';
+  if (isV6) {
+    ipAlt.textContent = '本次连接为 IPv6';
     ipAlt.hidden = false;
   } else {
     ipAlt.textContent = '';
@@ -330,23 +322,10 @@ async function getJson(url) {
   return payload.data;
 }
 
-/** 尝试通过 IPv4-only 入口拿真实 IPv4；失败（未配置/不可达）就忽略。 */
-async function probeV4() {
-  const data = await getJson(`https://${V4_PROBE_HOST}/api/geoip?probe=1`);
-  if (!data || String(data.ip || '').includes(':')) throw new Error('probe 未返回 IPv4');
-  return data;
-}
-
 async function loadSelf() {
   btn.disabled = true;
   try {
-    const [self, v4] = await Promise.allSettled([
-      getJson(`${location.origin}/api/geoip`),
-      probeV4(),
-    ]);
-    if (self.status !== 'fulfilled') throw self.reason;
-    if (v4.status === 'fulfilled') render(v4.value, '你的 IP', { v6ip: self.value.ip });
-    else render(self.value, '你的 IP');
+    render(await getJson(`${location.origin}/api/geoip`), '你的 IP');
   } catch (err) {
     fail(err);
   } finally {
