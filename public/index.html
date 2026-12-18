@@ -120,7 +120,7 @@
   <div class="logo"><span class="mark">⌘</span> geoip</div>
   <div class="top-right">
     <div class="status">
-      <span class="pill ok" id="st-dbs">五库已加载</span>
+      <span class="pill ok" id="st-dbs" data-i18n="dbsLoadedFallback">五库已加载</span>
       <span class="pill">City · ASN · qqwry</span>
       <span class="pill">ip2region v4 + v6</span>
     </div>
@@ -134,20 +134,20 @@
   <div class="main-col">
   <section class="card" id="main" aria-labelledby="mine">
     <div class="hero">
-      <h2 id="mine">你的 IP</h2>
-      <div class="ip" id="ip">识别中…</div>
+      <h2 id="mine" data-i18n="self">你的 IP</h2>
+      <div class="ip" id="ip" data-i18n="detecting">识别中…</div>
       <div class="ip-alt" id="ip-alt" hidden></div>
-      <p class="loc" id="loc">正在查询你的位置</p>
+      <p class="loc" id="loc" data-i18n="locating">正在查询你的位置</p>
       <div class="chips" id="chips"></div>
     </div>
 
     <div class="kv" id="kv">
-      <div><span>国家</span><strong data-f="country">—</strong></div>
-      <div><span>国家码</span><strong data-f="countryCode">—</strong></div>
-      <div><span>省份</span><strong data-f="province">—</strong></div>
-      <div><span>城市</span><strong data-f="city">—</strong></div>
-      <div><span>运营商</span><strong class="gold" data-f="isp">—</strong></div>
-      <div><span>大洲</span><strong data-f="continent">—</strong></div>
+      <div><span data-i18n="kvCountry">国家</span><strong data-f="country">—</strong></div>
+      <div><span data-i18n="kvCountryCode">国家码</span><strong data-f="countryCode">—</strong></div>
+      <div><span data-i18n="kvProvince">省份</span><strong data-f="province">—</strong></div>
+      <div><span data-i18n="kvCity">城市</span><strong data-f="city">—</strong></div>
+      <div><span data-i18n="kvIsp">运营商</span><strong class="gold" data-f="isp">—</strong></div>
+      <div><span data-i18n="kvContinent">大洲</span><strong data-f="continent">—</strong></div>
     </div>
     <p class="geo" id="geo" hidden></p>
 
@@ -159,48 +159,48 @@
       </div>
       <button id="go" type="submit"><span id="go-label">查询</span></button>
     </form>
-    <p class="hint">留空查询当前 IP · 中/EN 切换地名语言 · 同一 IP 命中 CDN 后不到达函数 · 当前 IP 的响应不缓存</p>
+    <p class="hint" data-i18n="hint">留空查询当前 IP · 中/EN 切换地名语言 · 同一 IP 命中 CDN 后不到达函数 · 当前 IP 的响应不缓存</p>
   </section>
 
   <section class="card docs" aria-labelledby="usage">
-    <h2 id="usage">接口说明</h2>
-    <h3>请求方式</h3>
+    <h2 id="usage" data-i18n="docsTitle">接口说明</h2>
+    <h3 data-i18n="docsEndpoints">请求方式</h3>
     <ul>
-      <li><code>GET /api/geoip/{ip}</code> — 查询指定 IP，路径形式</li>
-      <li><code>GET /api/geoip?ip={ip}</code> — 查询指定 IP，query 形式</li>
-      <li><code>GET /api/geoip</code> — 查询访问者自己的 IP</li>
-      <li><code>GET /api/geoip/healthz</code> — 查看已加载库与节点数</li>
+      <li data-i18n-html="ep1"><code>GET /api/geoip/{ip}</code> — 查询指定 IP，路径形式</li>
+      <li data-i18n-html="ep2"><code>GET /api/geoip?ip={ip}</code> — 查询指定 IP，query 形式</li>
+      <li data-i18n-html="ep3"><code>GET /api/geoip</code> — 查询访问者自己的 IP</li>
+      <li data-i18n-html="ep4"><code>GET /api/geoip/healthz</code> — 查看已加载库与节点数</li>
     </ul>
 
-    <h3>查询参数</h3>
+    <h3 data-i18n="docsParams">查询参数</h3>
     <table class="api-table">
-      <thead><tr><th>参数</th><th>可选值</th><th>说明</th></tr></thead>
+      <thead><tr><th data-i18n="thParam">参数</th><th data-i18n="thValues">可选值</th><th data-i18n="thDesc">说明</th></tr></thead>
       <tbody>
-        <tr><td><code>ip</code></td><td>IPv4 / IPv6</td><td>路径段或 <code>?ip=</code> 二选一；都不给则查访问者自己</td></tr>
-        <tr><td><code>db</code><br>（别名 <code>source</code>）</td><td><code>qqwry</code>（默认）<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code></td><td>数据源；<code>all</code> 为三库按维度合并，逐字段由 <code>sources</code> 标注来源</td></tr>
-        <tr><td><code>lang</code></td><td><code>zh</code>（默认）<br><code>en</code></td><td>地名语言；<code>en</code> 时国家/省/市/大洲取英文名，缺英文回退中文，非法值报 400</td></tr>
-        <tr><td><code>type</code></td><td><code>ip4</code><br><code>ip6</code></td><td>校验地址族：显式 IP 不符报 400，访问者连接不符报 404</td></tr>
+        <tr><td><code>ip</code></td><td>IPv4 / IPv6</td><td data-i18n-html="ipDesc">路径段或 <code>?ip=</code> 二选一；都不给则查访问者自己</td></tr>
+        <tr><td data-i18n-html="dbAliasCell"><code>db</code><br>（别名 <code>source</code>）</td><td data-i18n-html="dbValuesCell"><code>qqwry</code>（默认）<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code></td><td data-i18n-html="dbDesc">数据源；<code>all</code> 为三库按维度合并，逐字段由 <code>sources</code> 标注来源</td></tr>
+        <tr><td><code>lang</code></td><td data-i18n-html="langValuesCell"><code>zh</code>（默认）<br><code>en</code></td><td data-i18n-html="langDesc">地名语言；<code>en</code> 时国家/省/市/大洲取英文名，缺英文回退中文，非法值报 400</td></tr>
+        <tr><td><code>type</code></td><td><code>ip4</code><br><code>ip6</code></td><td data-i18n-html="typeDesc">校验地址族：显式 IP 不符报 400，访问者连接不符报 404</td></tr>
       </tbody>
     </table>
 
-    <h3>响应结构</h3>
-    <p>成功返回 <code>{"code":200,"data":{...}}</code>；失败返回 <code>{"code":状态码,"errorCode":"...","error":"..."}</code>。跨域 <code>Access-Control-Allow-Origin: *</code>；显式 IP 查询走 CDN 缓存，查访问者自己不缓存。</p>
+    <h3 data-i18n="docsResponse">响应结构</h3>
+    <p data-i18n-html="respP">成功返回 <code>{"code":200,"data":{...}}</code>；失败返回 <code>{"code":状态码,"errorCode":"...","error":"..."}</code>。跨域 <code>Access-Control-Allow-Origin: *</code>；显式 IP 查询走 CDN 缓存，查访问者自己不缓存。</p>
     <ul>
-      <li><code>data.db</code> 本次实际数据源；<code>data.sources</code> 逐字段来源（<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>）</li>
-      <li><code>data.districts</code>（区县）仅纯真命中有值；<code>data.geoCenter</code>（坐标）仅 <code>db</code> 含 <code>mmdb</code> 时提供</li>
-      <li><code>iana</code> 国家中文名、<code>ianaEn</code> 国家码；区划编码无数据来源，不输出</li>
+      <li data-i18n-html="resp1"><code>data.db</code> 本次实际数据源；<code>data.sources</code> 逐字段来源（<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>）</li>
+      <li data-i18n-html="resp2"><code>data.districts</code>（区县）仅纯真命中有值；<code>data.geoCenter</code>（坐标）仅 <code>db</code> 含 <code>mmdb</code> 时提供</li>
+      <li data-i18n-html="resp3"><code>iana</code> 国家中文名、<code>ianaEn</code> 国家码；区划编码无数据来源，不输出</li>
     </ul>
 
-    <h3>错误码</h3>
+    <h3 data-i18n="docsErrors">错误码</h3>
     <table class="api-table">
-      <thead><tr><th>状态码</th><th>errorCode</th><th>含义</th></tr></thead>
+      <thead><tr><th data-i18n="thStatus">状态码</th><th>errorCode</th><th data-i18n="thMeaning">含义</th></tr></thead>
       <tbody>
-        <tr><td>400</td><td><code>INVALID_IP</code></td><td>IP 地址非法</td></tr>
-        <tr><td>400</td><td><code>INVALID_DB</code> / <code>INVALID_TYPE</code> / <code>INVALID_LANG</code></td><td>db、type 或 lang 取值不支持</td></tr>
-        <tr><td>400</td><td><code>IP_VERSION_MISMATCH</code></td><td>显式 IP 与 type 指定的地址族不符</td></tr>
-        <tr><td>404</td><td><code>NOT_FOUND</code></td><td>库中查不到该 IP</td></tr>
-        <tr><td>404</td><td><code>IP_VERSION_NOT_FOUND</code></td><td>访问者连接没有 type 指定的地址族</td></tr>
-        <tr><td>500 / 503</td><td>—</td><td>函数内部错误 / 库未加载（healthz）</td></tr>
+        <tr><td>400</td><td><code>INVALID_IP</code></td><td data-i18n="err1">IP 地址非法</td></tr>
+        <tr><td>400</td><td><code>INVALID_DB</code> / <code>INVALID_TYPE</code> / <code>INVALID_LANG</code></td><td data-i18n="err2">db、type 或 lang 取值不支持</td></tr>
+        <tr><td>400</td><td><code>IP_VERSION_MISMATCH</code></td><td data-i18n="err3">显式 IP 与 type 指定的地址族不符</td></tr>
+        <tr><td>404</td><td><code>NOT_FOUND</code></td><td data-i18n="err4">库中查不到该 IP</td></tr>
+        <tr><td>404</td><td><code>IP_VERSION_NOT_FOUND</code></td><td data-i18n="err5">访问者连接没有 type 指定的地址族</td></tr>
+        <tr><td>500 / 503</td><td>—</td><td data-i18n="err6">函数内部错误 / 库未加载（healthz）</td></tr>
       </tbody>
     </table>
   </section>
@@ -208,9 +208,9 @@
 
   <aside class="card" aria-labelledby="api">
     <h2 id="api">API</h2>
-    <div class="code"><pre id="api-request">加载中…</pre></div>
-    <div class="code"><pre id="api-health">加载中…</pre></div>
-    <p class="note">
+    <div class="code"><pre id="api-request" data-i18n="loading">加载中…</pre></div>
+    <div class="code"><pre id="api-health" data-i18n="loading">加载中…</pre></div>
+    <p class="note" data-i18n-html="apiNote">
       面板里的请求与响应就是左侧这次检测的真实结果；默认数据源 <b>纯真库（qqwry）</b>，
       <b>db=qqwry | ip2region | mmdb | all</b> 切换，<b>lang=zh | en</b> 切换地名语言，<b>type=ip4 | ip6</b> 校验地址族。<br>
       留空 <b>/api/geoip</b> 查访问者自己；查不到 <b>404 + errorCode NOT_FOUND</b>；
@@ -221,13 +221,13 @@
 </div>
 
 <footer class="foot">
-  <span class="foot-hd">数据来源与协议</span>
-  <span>GeoLite2 City/ASN · <a href="https://www.maxmind.com/en/geolite-free-ip-geolocation-data" target="_blank" rel="noopener">MaxMind</a> · 协议 <a href="https://www.maxmind.com/en/geolite2/eula" target="_blank" rel="noopener">GeoLite EULA</a></span>
-  <span>qqwry.ipdb · <a href="https://www.cz88.net/geo-public" target="_blank" rel="noopener">纯真 CZ88</a> · 协议 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>
-  <span>ip2region v4/v6 · <a href="https://github.com/lionsoul2014/ip2region" target="_blank" rel="noopener">ip2region</a> · 代码协议 <a href="https://github.com/lionsoul2014/ip2region/blob/master/LICENSE.md" target="_blank" rel="noopener">Apache-2.0 OR MIT</a>（<a href="/LICENSE.md" target="_blank" rel="noopener">数据协议见说明</a>）</span>
-  <span>本产品包含 MaxMind 创建的 GeoLite2 数据 · <a href="https://www.maxmind.com" target="_blank" rel="noopener">maxmind.com</a></span>
-  <span>IP地址位置数据由<a href="https://www.cz88.net" target="_blank" rel="noopener">纯真CZ88</a>提供支持</span>
-  <span>单文件 · 零外部依赖 · 窄屏自动单栏</span>
+  <span class="foot-hd" data-i18n="footTitle">数据来源与协议</span>
+  <span data-i18n-html="footGeo">GeoLite2 City/ASN · <a href="https://www.maxmind.com/en/geolite-free-ip-geolocation-data" target="_blank" rel="noopener">MaxMind</a> · 协议 <a href="https://www.maxmind.com/en/geolite2/eula" target="_blank" rel="noopener">GeoLite EULA</a></span>
+  <span data-i18n-html="footQq">qqwry.ipdb · <a href="https://www.cz88.net/geo-public" target="_blank" rel="noopener">纯真 CZ88</a> · 协议 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></span>
+  <span data-i18n-html="footIp2">ip2region v4/v6 · <a href="https://github.com/lionsoul2014/ip2region" target="_blank" rel="noopener">ip2region</a> · 代码协议 <a href="https://github.com/lionsoul2014/ip2region/blob/master/LICENSE.md" target="_blank" rel="noopener">Apache-2.0 OR MIT</a>（<a href="/LICENSE.md" target="_blank" rel="noopener">数据协议见说明</a>）</span>
+  <span data-i18n-html="footMaxmind">本产品包含 MaxMind 创建的 GeoLite2 数据 · <a href="https://www.maxmind.com" target="_blank" rel="noopener">maxmind.com</a></span>
+  <span data-i18n-html="footCz88">IP地址位置数据由<a href="https://www.cz88.net" target="_blank" rel="noopener">纯真CZ88</a>提供支持</span>
+  <span data-i18n="footTagline">单文件 · 零外部依赖 · 窄屏自动单栏</span>
 </footer>
 
 <script>
@@ -241,9 +241,131 @@ const geoEl = el('geo');
 const btn = el('go');
 const title = el('mine');
 
-let lang = 'zh'; // 地名语言：zh（默认）| en
-let current = null; // 最近一次查询 { url, label }，切换语言时复用
+let lang = 'zh'; // 界面与地名语言：zh（默认）| en
+let current = null; // 最近一次查询 { url, labelKey }，切换语言时复用
+let lastData = null;
+let lastStats = null;
+let autoChecked = false; // 首次结果回来后只自动判定一次；手动切换后不再介入
 const withLang = (url) => (lang === 'zh' ? url : `${url}${url.includes('?') ? '&' : '?'}lang=en`);
+
+// 界面文案字典。API 返回的 JSON / curl 是真实数据，不在这里翻译。
+const T = {
+  zh: {
+    title: `IP 归属地查询`,
+    self: `你的 IP`, result: `查询结果`,
+    detecting: `识别中…`, locating: `正在查询你的位置`, unknownPlace: `位置未知`,
+    ipAltV6: `本次连接为 IPv6`,
+    kvCountry: `国家`, kvCountryCode: `国家码`, kvProvince: `省份`,
+    kvCity: `城市`, kvIsp: `运营商`, kvContinent: `大洲`,
+    hint: `留空查询当前 IP · 中/EN 切换地名语言 · 同一 IP 命中 CDN 后不到达函数 · 当前 IP 的响应不缓存`,
+    query: `查询`, querying: `查询中`, stageConnect: `连接中`, stageParse: `解析中`,
+    placeholder: `查询其他 IP，例如 223.5.5.5 或 2400:3200::1`,
+    inputLabel: `输入 IP 地址`, langGroup: `地名语言`, github: `GitHub 仓库`, loading: `加载中…`,
+    sourceChip: (db) => `数据源 ${db}`,
+    coords: (c) => `坐标 ${c.latitude}, ${c.longitude}（GeoLite2 City）`,
+    dbsLoaded: (mb) => `五库已加载 · ${mb}MB`, dbsLoadedFallback: `五库已加载`,
+    docsTitle: `接口说明`, docsEndpoints: `请求方式`,
+    ep1: `<code>GET /api/geoip/{ip}</code> — 查询指定 IP，路径形式`,
+    ep2: `<code>GET /api/geoip?ip={ip}</code> — 查询指定 IP，query 形式`,
+    ep3: `<code>GET /api/geoip</code> — 查询访问者自己的 IP`,
+    ep4: `<code>GET /api/geoip/healthz</code> — 查看已加载库与节点数`,
+    docsParams: `查询参数`, thParam: `参数`, thValues: `可选值`, thDesc: `说明`,
+    ipDesc: `路径段或 <code>?ip=</code> 二选一；都不给则查访问者自己`,
+    dbAliasCell: `<code>db</code><br>（别名 <code>source</code>）`,
+    dbValuesCell: `<code>qqwry</code>（默认）<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code>`,
+    dbDesc: `数据源；<code>all</code> 为三库按维度合并，逐字段由 <code>sources</code> 标注来源`,
+    langValuesCell: `<code>zh</code>（默认）<br><code>en</code>`,
+    langDesc: `地名语言；<code>en</code> 时国家/省/市/大洲取英文名，缺英文回退中文，非法值报 400`,
+    typeDesc: `校验地址族：显式 IP 不符报 400，访问者连接不符报 404`,
+    docsResponse: `响应结构`,
+    respP: `成功返回 <code>{"code":200,"data":{...}}</code>；失败返回 <code>{"code":状态码,"errorCode":"...","error":"..."}</code>。跨域 <code>Access-Control-Allow-Origin: *</code>；显式 IP 查询走 CDN 缓存，查访问者自己不缓存。`,
+    resp1: `<code>data.db</code> 本次实际数据源；<code>data.sources</code> 逐字段来源（<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>）`,
+    resp2: `<code>data.districts</code>（区县）仅纯真命中有值；<code>data.geoCenter</code>（坐标）仅 <code>db</code> 含 <code>mmdb</code> 时提供`,
+    resp3: `<code>iana</code> 国家中文名、<code>ianaEn</code> 国家码；区划编码无数据来源，不输出`,
+    docsErrors: `错误码`, thStatus: `状态码`, thMeaning: `含义`,
+    err1: `IP 地址非法`, err2: `db、type 或 lang 取值不支持`,
+    err3: `显式 IP 与 type 指定的地址族不符`, err4: `库中查不到该 IP`,
+    err5: `访问者连接没有 type 指定的地址族`, err6: `函数内部错误 / 库未加载（healthz）`,
+    apiNote: `面板里的请求与响应就是左侧这次检测的真实结果；默认数据源 <b>纯真库（qqwry）</b>，<b>db=qqwry | ip2region | mmdb | all</b> 切换，<b>lang=zh | en</b> 切换地名语言，<b>type=ip4 | ip6</b> 校验地址族。<br>留空 <b>/api/geoip</b> 查访问者自己；查不到 <b>404 + errorCode NOT_FOUND</b>；districts 仅纯真命中有值；geoCenter 仅 db 含 mmdb 时提供。<b>sources</b> 标注各字段来自哪个库；db=all 时行政区与坐标可能来自不同库。`,
+    footTitle: `数据来源与协议`,
+    footGeo: `GeoLite2 City/ASN · <a href="https://www.maxmind.com/en/geolite-free-ip-geolocation-data" target="_blank" rel="noopener">MaxMind</a> · 协议 <a href="https://www.maxmind.com/en/geolite2/eula" target="_blank" rel="noopener">GeoLite EULA</a>`,
+    footQq: `qqwry.ipdb · <a href="https://www.cz88.net/geo-public" target="_blank" rel="noopener">纯真 CZ88</a> · 协议 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>`,
+    footIp2: `ip2region v4/v6 · <a href="https://github.com/lionsoul2014/ip2region" target="_blank" rel="noopener">ip2region</a> · 代码协议 <a href="https://github.com/lionsoul2014/ip2region/blob/master/LICENSE.md" target="_blank" rel="noopener">Apache-2.0 OR MIT</a>（<a href="/LICENSE.md" target="_blank" rel="noopener">数据协议见说明</a>）`,
+    footMaxmind: `本产品包含 MaxMind 创建的 GeoLite2 数据 · <a href="https://www.maxmind.com" target="_blank" rel="noopener">maxmind.com</a>`,
+    footCz88: `IP地址位置数据由<a href="https://www.cz88.net" target="_blank" rel="noopener">纯真CZ88</a>提供支持`,
+    footTagline: `单文件 · 零外部依赖 · 窄屏自动单栏`,
+  },
+  en: {
+    title: `IP Geolocation`,
+    self: `Your IP`, result: `Lookup result`,
+    detecting: `Detecting…`, locating: `Locating you…`, unknownPlace: `Location unknown`,
+    ipAltV6: `IPv6 connection`,
+    kvCountry: `Country`, kvCountryCode: `Country code`, kvProvince: `Province`,
+    kvCity: `City`, kvIsp: `ISP`, kvContinent: `Continent`,
+    hint: `Leave blank to look up your own IP · 中/EN switches place names · CDN-cached lookups skip the function · your own IP is never cached`,
+    query: `Query`, querying: `Querying`, stageConnect: `Connecting`, stageParse: `Parsing`,
+    placeholder: `Look up another IP, e.g. 223.5.5.5 or 2400:3200::1`,
+    inputLabel: `Enter an IP address`, langGroup: `Place name language`, github: `GitHub repository`, loading: `Loading…`,
+    sourceChip: (db) => `Source ${db}`,
+    coords: (c) => `Coordinates ${c.latitude}, ${c.longitude} (GeoLite2 City)`,
+    dbsLoaded: (mb) => `5 databases loaded · ${mb}MB`, dbsLoadedFallback: `5 databases loaded`,
+    docsTitle: `API reference`, docsEndpoints: `Endpoints`,
+    ep1: `<code>GET /api/geoip/{ip}</code> — Look up a specific IP (path form)`,
+    ep2: `<code>GET /api/geoip?ip={ip}</code> — Look up a specific IP (query form)`,
+    ep3: `<code>GET /api/geoip</code> — Look up the visitor's own IP`,
+    ep4: `<code>GET /api/geoip/healthz</code> — Loaded databases and node counts`,
+    docsParams: `Parameters`, thParam: `Parameter`, thValues: `Values`, thDesc: `Description`,
+    ipDesc: `Path segment or <code>?ip=</code>; omit both to look up the visitor`,
+    dbAliasCell: `<code>db</code><br>(alias <code>source</code>)`,
+    dbValuesCell: `<code>qqwry</code> (default)<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code>`,
+    dbDesc: `Data source; <code>all</code> merges by dimension, each field tagged in <code>sources</code>`,
+    langValuesCell: `<code>zh</code> (default)<br><code>en</code>`,
+    langDesc: `Place names; <code>en</code> uses English country/province/city/continent, falling back to Chinese when unavailable. Invalid values return 400`,
+    typeDesc: `Address family check: explicit IP mismatch → 400, visitor mismatch → 404`,
+    docsResponse: `Response`,
+    respP: `Success: <code>{"code":200,"data":{...}}</code>; failure: <code>{"code":status,"errorCode":"...","error":"..."}</code>. CORS <code>Access-Control-Allow-Origin: *</code>; explicit IPs are CDN-cached, the visitor's own IP is not.`,
+    resp1: `<code>data.db</code> source actually used; <code>data.sources</code> per-field origin (<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>)`,
+    resp2: `<code>data.districts</code> (district) only when qqwry hits; <code>data.geoCenter</code> (coordinates) only when <code>db</code> includes <code>mmdb</code>`,
+    resp3: `<code>iana</code> Chinese country name, <code>ianaEn</code> country code; no administrative codes are emitted`,
+    docsErrors: `Error codes`, thStatus: `Status`, thMeaning: `Meaning`,
+    err1: `Invalid IP address`, err2: `Unsupported db, type or lang value`,
+    err3: `Explicit IP does not match the requested address family`, err4: `IP not found in any database`,
+    err5: `Visitor connection has no address of the requested family`, err6: `Internal error / databases not loaded (healthz)`,
+    apiNote: `The request and response below are the real result of the lookup on the left. Default source is <b>qqwry</b>; switch with <b>db=qqwry | ip2region | mmdb | all</b>, switch place names with <b>lang=zh | en</b>, and check the address family with <b>type=ip4 | ip6</b>.<br>Leave <b>/api/geoip</b> empty to look up the visitor; a miss returns <b>404 + errorCode NOT_FOUND</b>; districts only when qqwry hits; geoCenter only when db includes mmdb. <b>sources</b> tags each field's origin; with db=all the administrative area and coordinates may come from different databases.`,
+    footTitle: `Data sources & licenses`,
+    footGeo: `GeoLite2 City/ASN · <a href="https://www.maxmind.com/en/geolite-free-ip-geolocation-data" target="_blank" rel="noopener">MaxMind</a> · License <a href="https://www.maxmind.com/en/geolite2/eula" target="_blank" rel="noopener">GeoLite EULA</a>`,
+    footQq: `qqwry.ipdb · <a href="https://www.cz88.net/geo-public" target="_blank" rel="noopener">CZ88</a> · License <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>`,
+    footIp2: `ip2region v4/v6 · <a href="https://github.com/lionsoul2014/ip2region" target="_blank" rel="noopener">ip2region</a> · Code license <a href="https://github.com/lionsoul2014/ip2region/blob/master/LICENSE.md" target="_blank" rel="noopener">Apache-2.0 OR MIT</a> (<a href="/LICENSE.md" target="_blank" rel="noopener">data license</a>)`,
+    footMaxmind: `This product includes GeoLite2 data created by MaxMind · <a href="https://www.maxmind.com" target="_blank" rel="noopener">maxmind.com</a>`,
+    footCz88: `IP location data provided by <a href="https://www.cz88.net" target="_blank" rel="noopener">CZ88</a>`,
+    footTagline: `Single file · Zero dependencies · Responsive layout`,
+  },
+};
+
+/** 切换界面语言：静态文案、动态提示、aria 标签、标题一次性同步。API 数据不受影响。 */
+function applyLang() {
+  const t = T[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t.title;
+  document.querySelectorAll('[data-i18n]').forEach((n) => {
+    const v = t[n.dataset.i18n];
+    if (typeof v === 'string') n.textContent = v;
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((n) => {
+    const v = t[n.dataset.i18nHtml];
+    if (typeof v === 'string') n.innerHTML = v;
+  });
+  el('q').placeholder = t.placeholder;
+  el('q').setAttribute('aria-label', t.inputLabel);
+  document.querySelector('.lang').setAttribute('aria-label', t.langGroup);
+  const gh = document.querySelector('.gh-link');
+  gh.setAttribute('aria-label', t.github);
+  gh.title = t.github;
+  if (!btn.disabled) el('go-label').textContent = t.query;
+  if (!lastData) el('api-request').textContent = t.loading;
+  if (lastStats) renderStats(lastStats);
+  if (lastData) render(lastData, current ? current.labelKey : 'self');
+}
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -279,14 +401,16 @@ function renderApi(data) {
     `<span class="c">$</span> curl "${esc(url)}"\n\n` + highlightJson({ code: 200, data });
 }
 
-function render(data, label) {
+function render(data, labelKey) {
+  lastData = data;
+  const t = T[lang];
   card.classList.remove('err');
-  title.textContent = label;
+  title.textContent = t[labelKey] || labelKey;
   ipEl.textContent = data.ip || '—';
 
   const isV6 = String(data.ip || '').includes(':');
   if (isV6) {
-    ipAlt.textContent = '本次连接为 IPv6';
+    ipAlt.textContent = t.ipAltV6;
     ipAlt.hidden = false;
   } else {
     ipAlt.textContent = '';
@@ -295,14 +419,14 @@ function render(data, label) {
 
   const p = place(data);
   locEl.innerHTML = '';
-  locEl.append(p || '位置未知');
+  locEl.append(p || t.unknownPlace);
 
   chipsEl.innerHTML = '';
   const chips = [];
   if (data.isp) chips.push([data.isp, 'gold']);
   if (data.countryCode && data.countryCode !== 'null') chips.push([data.countryCode, '']);
   if (data.continent) chips.push([data.continent, '']);
-  if (data.db) chips.push([`数据源 ${data.db}`, '']);
+  if (data.db) chips.push([t.sourceChip(data.db), '']);
   for (const [text, cls] of chips) {
     const s = document.createElement('span');
     s.className = cls ? `chip ${cls}` : 'chip';
@@ -314,7 +438,7 @@ function render(data, label) {
 
   if (data.geoCenter) {
     geoEl.hidden = false;
-    geoEl.textContent = `坐标 ${data.geoCenter.latitude}, ${data.geoCenter.longitude}（GeoLite2 City）`;
+    geoEl.textContent = t.coords(data.geoCenter);
   } else {
     geoEl.hidden = true;
   }
@@ -334,7 +458,7 @@ function fail(err) {
 
 async function getJson(url, onStage) {
   const res = await fetch(url, { cache: 'no-store' });
-  if (onStage) onStage('解析中');
+  if (onStage) onStage('parse');
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(payload.error || `HTTP ${res.status}`);
   return payload.data;
@@ -350,8 +474,8 @@ function paintLoading() {
   el('go-label').textContent = `${loadStage} ${sec}s`;
 }
 
-function setStage(stage) {
-  loadStage = stage;
+function setStage(key) {
+  loadStage = key === 'parse' ? T[lang].stageParse : T[lang].stageConnect;
   paintLoading();
 }
 
@@ -360,22 +484,41 @@ function setLoading(on) {
   btn.classList.toggle('loading', on);
   btn.setAttribute('aria-busy', String(on));
   if (on) {
-    loadStage = '连接中';
+    loadStage = T[lang].stageConnect;
     loadStart = performance.now();
     paintLoading();
     loadTimer = setInterval(paintLoading, 100);
   } else {
     clearInterval(loadTimer);
     loadTimer = null;
-    el('go-label').textContent = '查询';
+    el('go-label').textContent = T[lang].query;
   }
 }
 
+function syncLangButtons() {
+  document.querySelectorAll('.lang button').forEach((x) => {
+    x.setAttribute('aria-pressed', String(x.dataset.lang === lang));
+  });
+}
+
 async function loadSelf() {
-  current = { url: `${location.origin}/api/geoip`, label: '你的 IP' };
+  current = { url: `${location.origin}/api/geoip`, labelKey: 'self' };
   setLoading(true);
   try {
-    render(await getJson(withLang(current.url), setStage), current.label);
+    const data = await getJson(withLang(current.url), setStage);
+    // 首次结果回来后按访问地自动定语言：中国大陆中文，境外直接英文。
+    // 手动切换已置 autoChecked，不再自动介入；不写 localStorage，每次加载重新判定。
+    if (!autoChecked) {
+      autoChecked = true;
+      if (lang === 'zh' && data && data.countryCode !== 'CN') {
+        lang = 'en';
+        applyLang();
+        syncLangButtons();
+        render(await getJson(withLang(current.url), setStage), current.labelKey);
+        return;
+      }
+    }
+    render(data, current.labelKey);
   } catch (err) {
     fail(err);
   } finally {
@@ -383,12 +526,12 @@ async function loadSelf() {
   }
 }
 
-async function query(url, label) {
-  current = { url, label };
+async function query(url, labelKey) {
+  current = { url, labelKey };
   setLoading(true);
   try {
     const data = await getJson(withLang(url), setStage);
-    render(data, label);
+    render(data, labelKey);
   } catch (err) {
     fail(err);
   } finally {
@@ -402,34 +545,38 @@ el('f').addEventListener('submit', (e) => {
   const url = v
     ? `${location.origin}/api/geoip/${encodeURIComponent(v)}`
     : `${location.origin}/api/geoip`;
-  query(url, v ? '查询结果' : '你的 IP');
+  query(url, v ? 'result' : 'self');
 });
 
-// 切换语言：更新按钮态后用同一 IP 重新请求，API 面板的 curl 也会带上 lang=en
+// 切语言：界面文案先跟上，再用同一 IP 重新请求。API 输出仍按 lang 参数返回，不受文案影响。
 document.querySelectorAll('.lang button').forEach((b) => {
   b.addEventListener('click', () => {
     if (b.dataset.lang === lang) return;
+    autoChecked = true; // 用户已表态，本次页面会话不再自动切换
     lang = b.dataset.lang;
-    document.querySelectorAll('.lang button').forEach((x) => {
-      x.setAttribute('aria-pressed', String(x.dataset.lang === lang));
-    });
-    if (current) query(current.url, current.label);
+    syncLangButtons();
+    applyLang();
+    if (current) query(current.url, current.labelKey);
   });
 });
+
+function renderStats(load) {
+  lastStats = load;
+  el('st-dbs').textContent = T[lang].dbsLoaded((load.bytes / 1e6).toFixed(1));
+  el('api-health').innerHTML = highlightJson({ ok: true, load: { ms: load.ms, bytes: load.bytes } });
+}
 
 async function loadStats() {
   try {
     const res = await fetch('/api/geoip/healthz', { cache: 'no-store' });
     const body = await res.json();
-    if (body.ok && body.load) {
-      el('st-dbs').textContent = `五库已加载 · ${(body.load.bytes / 1e6).toFixed(1)}MB`;
-      el('api-health').innerHTML = highlightJson({ ok: true, load: { ms: body.load.ms, bytes: body.load.bytes } });
-    }
+    if (body.ok && body.load) renderStats(body.load);
   } catch {
     /* 状态栏只是锦上添花，失败静默 */
   }
 }
 
+applyLang();
 loadSelf();
 loadStats();
 </script>
