@@ -17,5 +17,5 @@
     "verify": "node test/verify.js"
   },
   "type": "module",
-  "version": "1.0.10"
+  "version": "1.0.11"
 }

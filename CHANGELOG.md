@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.11] - 2026-12-18
+### 🚀 新增功能
+
+- [61253e3](/-/commit/61253e3c11e3a463e933cd3228692bc594a7cdc9) 新增(core): lang=en 翻译中文省市与国家，sources 标 +map (src/lookup.js)
+- [251f722](/-/commit/251f7222787c2c8d4d1203dc2cfcfc96db9ecada) 新增(core): 新增中英地名与运营商映射表（34省/383市/10别名） (src/zh-en-map.js)
+
+### 📝 文档更新
+
+- [c751351](/-/commit/c7513512f7822772232c4a13f19f065927a9def9) 文档(.workbuddy): 更新中英地名映射翻译方案文档及相关测试记录 (.workbuddy/memory/2026-12-18.md)
+- [837377b](/-/commit/837377b927f2e69174fe25ca663490e4365aa95e) 文档(README.md): 说明 lang=en 中文地名映射翻译与 +map 来源标注 (README.md, public/index.html)
+
+### ✅ 测试用例
+
+- [b40e1b9](/-/commit/b40e1b95fb2165b4384a87230f879b25084c0626) 测试(tests): 补充中英地名映射翻译与 +map 来源标注用例 (test/verify.js)
+
 ## [1.0.10] - 2026-12-18
 ### 🚀 新增功能
 
