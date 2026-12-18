@@ -4,7 +4,7 @@ Netlify Function 版 IP 归属地查询：IP 库放在仓库根目录 **`data/`*
 （deploy-specific store），函数在实例内把库读进内存后直接查询。不需要手工上传库，push 即可部署。
 
 - 库共五份（约 **144MB**）：`GeoLite2-City.mmdb`、`GeoLite2-ASN.mmdb`、`qqwry.ipdb`、`ip2region_v4.xdb`、`ip2region_v6.xdb`
-- 冷启动把库读进内存（约 144MB），之后该实例内查询是纯内存操作，亚毫秒级
+- **按需加载**：冷启动只下载本次查询需要的库——默认中文查询仅载 `qqwry`（约 40MB，下载量省 72%），`db/lang` 需要其他库时才增量补齐；同实例内后续查询纯内存、亚毫秒级。`healthz` 为诊断端点会加载全部五库
 - 响应带 `netlify-cdn-cache-control`，同一 IP 命中 CDN 后不再进入函数
 - IPv4/IPv6 均可查；qqwry 优先，ip2region 补缺，最后用 GeoLite2
 
