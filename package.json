@@ -18,5 +18,5 @@
     "version:inject": "node scripts/inject-version.mjs"
   },
   "type": "module",
-  "version": "1.0.12"
+  "version": "1.0.13"
 }

@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.0.13] - 2026-12-18
+### 🚀 新增功能
+
+- [cf5259f](/-/commit/cf5259f473f1990023e456fe1a189c7a77a2706f) 新增(.workbuddy): 页脚追加 Netlify 部署状态徽章 (.workbuddy/memory/2026-12-18.md, public/index.html)
+
+### 🔥 性能优化
+
+- [a2c7109](/-/commit/a2c710994824ab528083957857ae2c66c4007116) 优化(netlify): 冷启动按需加载数据库，默认中文查询只载 qqwry（省 72% 下载） (netlify/functions/geoip.mjs)
+- [a14b8d4](/-/commit/a14b8d439a0e66f5e75cebe476beb55912fe7eaa) 优化(core): mmdb 复用 TextDecoder 单例，避免每条 UTF-8 记录重复构造 (src/mmdb.js)
+
+### 📝 文档更新
+
+- [5cc105c](/-/commit/5cc105c1a5c06c0f7a6ae24bc61faeaf8a685241) 文档(README.md): README 说明冷启动按需加载（默认中文只载 qqwry） (README.md)
+
+### 🔧 工具变更
+
+- [27f5c3d](/-/commit/27f5c3de4a91cf9da3d34945cb44a7c26636bc7f) 工具(.workbuddy): 记录性能全面检测与优化实施工作日志 (.workbuddy/memory/2026-12-18.md)
+
 ## [1.0.12] - 2026-12-18
 ### 🚀 新增功能
 
