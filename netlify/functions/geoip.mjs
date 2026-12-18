@@ -5,6 +5,7 @@
  *   GET /api/geoip/{ip}      指定 IP
  *   GET /api/geoip?ip={ip}   同上，query 形式
  *   GET /api/geoip           用访问者自己的 IP（Netlify 提供 context.geo / x-nf-client-connection-ip）
+ *   GET /api/geoip/{ip}?lang=en  英文名（国家/省/市/大洲），缺英文回退中文；默认 zh
  *   GET /api/geoip/healthz   健康检查：已加载哪些库、各自节点/段数
  *
  * 库由仓库根目录 data/ 提供，构建期由 scripts/stage-blobs.mjs 写入 deploy-specific
@@ -18,7 +19,7 @@ import { Mmdb } from '../../src/mmdb.js';
 import { IpdbReader } from '../../src/ipdb.js';
 import { XdbReader } from '../../src/ip2region.js';
 import { MemorySource } from '../../src/memory-source.js';
-import { GeoLookup, LookupError, normalizeDb } from '../../src/lookup.js';
+import { GeoLookup, LookupError, normalizeDb, normalizeLang } from '../../src/lookup.js';
 import { parseIp } from '../../src/ipaddr.js';
 import { openStore } from '../../src/store.mjs';
 
@@ -187,6 +188,16 @@ export default async (req, context) => {
     );
   }
 
+  // 语言：lang=zh（默认，中文）| lang=en（英文名，缺英文回退中文）；非法值报 400
+  const langRaw = (url.searchParams.get('lang') || '').trim().toLowerCase();
+  const lang = normalizeLang(langRaw);
+  if (!lang) {
+    return json(
+      { code: 400, errorCode: 'INVALID_LANG', error: `不支持的 lang：${langRaw}（可选 zh / en）` },
+      400,
+    );
+  }
+
   // 地址族：type=ip4|ip6（可省略）；显式 IP 族不符报 400，访问者连接族不符报 404
   const typeRaw = (url.searchParams.get('type') || '').trim().toLowerCase();
   let wantVersion = 0;
@@ -223,7 +234,7 @@ export default async (req, context) => {
 
   try {
     const lookup = await getLookup();
-    const result = await lookup.lookup(input, { db });
+    const result = await lookup.lookup(input, { db, lang });
     // 明确指定了 IP 才允许 CDN 缓存；查访问者自己时绝不能缓存，
     // 否则不同访客会拿到同一条（代理/边缘缓存的）结果。
     const cacheHeaders = explicit
