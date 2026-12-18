@@ -121,6 +121,14 @@ Blobs —— 不需要 `upload:blobs`，push 即部署即带库。cnb.cool 的�
 "geoCenter":{"latitude":"30.294300","longitude":"120.166300"}}}
 ```
 
+同一 IP 加 `lang=en`（字段名不变，仅值切为英文）：
+
+```json
+{"code":200,"data":{"ip":"223.5.5.5","country":"China","province":"Zhejiang","city":"Hangzhou",
+"isp":"阿里巴巴anycast公共DNS","iana":"China","ianaEn":"CN","continent":"Asia","countryCode":"CN",
+"db":"qqwry","sources":{"country":"mmdb","countryCode":"qqwry","province":"mmdb","city":"mmdb","isp":"qqwry","continent":"mmdb"}}}
+```
+
 响应结构对齐 cz88：成功 `code:200` + `data`（camelCase）；失败 `code:<状态码>` + `errorCode`。
 
 请求参数：
@@ -129,6 +137,7 @@ Blobs —— 不需要 `upload:blobs`，push 即部署即带库。cnb.cool 的�
 | --- | --- |
 | 路径段 / `ip` | 要查询的地址；两者都不给则查访问者自己 |
 | `db`（别名 `source`） | 数据源：`qqwry`（默认，纯真）、`ip2region`、`mmdb`、`all`（三库合并） |
+| `lang` | 语言：`zh`（默认，中文）、`en`（国家/省/市/大洲取英文名，缺英文回退中文）；其他值报 400 `INVALID_LANG` |
 | `type` | `ip4` / `ip6`，校验地址族：显式 IP 不符报 400 `IP_VERSION_MISMATCH`，访问者连接不符报 404 `IP_VERSION_NOT_FOUND` |
 
 `data.db` 返回本次实际使用的数据源；`districts` 仅纯真命中有值，`geoCenter` 仅 `db` 含 `mmdb` 时提供。
@@ -137,15 +146,19 @@ Blobs —— 不需要 `upload:blobs`，push 即部署即带库。cnb.cool 的�
 `iana` 是国家中文名、`ianaEn` 是国家码；区划编码（`geocode`、`provinceCode`、`cityCode`、
 `districtCode`）暂无数据来源，不输出，避免虚构。
 
-字段优先级：`qqwry` → `ip2region` → `GeoLite2`（City 的 `zh-CN` 名称）；`isp` 再按中文运营商归一
+字段优先级（默认 `lang=zh`）：`qqwry` → `ip2region` → `GeoLite2`（City 的 `zh-CN` 名称）；`isp` 再按中文运营商归一
 （移动/联通/电信/广电/铁通）。三个来源都没有国家信息才返回 404。
+
+`lang=en` 时国家/省/市/大洲优先取 City 的 `names.en`（如 `China` / `Zhejiang` / `Hangzhou` / `Asia`），
+该字段没有英文则按上述优先级回退中文；`db` 不含 `mmdb` 时会补查一次 City 库专取英文，不改变 `NOT_FOUND` 判定。
+`countryCode` / `ianaEn`（国家码）、`districts`、`isp`、`geoCenter` 不受 `lang` 影响。
 
 `data.sources` 逐字段标注本次取值来自哪个库（值为 `qqwry` / `ip2region` / `mmdb` / `mmdb-asn` / `fallback`，
 未命中的维度不列出）。`db=all` 时不同维度可能来自不同库——例如行政区取自纯真、坐标取自 GeoLite2——
 两者描述的是 IP 注册地与城市中心点，可能不一致；对一致性敏感的场景请按维度采信或显式指定 `db`。
 
-错误码：非法 IP `400` + `errorCode:"INVALID_IP"`；查不到 `404` + `errorCode:"NOT_FOUND"`；
-库未加载 `503`（healthz）或 `500`。所有响应带 `Access-Control-Allow-Origin: *`，显式 IP 查询带 CDN 缓存头，
+错误码：非法 IP `400` + `errorCode:"INVALID_IP"`；非法 `lang` `400` + `errorCode:"INVALID_LANG"`；
+查不到 `404` + `errorCode:"NOT_FOUND"`；库未加载 `503`（healthz）或 `500`。所有响应带 `Access-Control-Allow-Origin: *`，显式 IP 查询带 CDN 缓存头，
 查访问者自己时 `private, no-store`。
 
 ## 自检
@@ -154,6 +167,12 @@ Blobs —— 不需要 `upload:blobs`，push 即部署即带库。cnb.cool 的�
 GEOIP_TESTDATA=<MaxMind test-data> GEOIP_SOURCE_DIR=data node test/verify.js
 ```
 
+没有 MaxMind test-data 时，可直接用仓库里的生产库跑全量（本机即此方式）：
+
+```bash
+GEOIP_SOURCE_DIR=data GEOIP_CITY=data/GeoLite2-City.mmdb GEOIP_ASN=data/GeoLite2-ASN.mmdb node test/verify.js
+```
+
 覆盖：healthz（含 ip2region 段数）、路径/query/访问者 IP 三种输入、CORS 与 CDN 缓存头、
-404/400/405、OPTIONS、IPv4 优先级、IPv6 查询，以及 **qqwry-only** 与 **ip2region-only** 两种精简模式。
-本机 28 项全通过。
+404/400/405、OPTIONS、IPv4 优先级、IPv6 查询、`lang` 英/中切换与回退，以及 **qqwry-only**
+与 **ip2region-only** 两种精简模式。本机 34 项全通过。
