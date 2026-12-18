@@ -6,6 +6,8 @@
  *   GET /api/geoip?ip={ip}   同上，query 形式
  *   GET /api/geoip           用访问者自己的 IP（Netlify 提供 context.geo / x-nf-client-connection-ip）
  *   GET /api/geoip/{ip}?lang=en  英文名（国家/省/市/大洲），缺英文回退中文；默认 zh
+ *     lang=en 且未显式指定 db 时默认走 all（信息最全：国家/坐标取 mmdb、中文省市/运营商由 qqwry+映射表补齐）；
+ *     显式 db（qqwry / ip2region / mmdb / all）一律尊重。
  *   GET /api/geoip/healthz   健康检查：已加载哪些库、各自节点/段数
  *
  * 库由仓库根目录 data/ 提供，构建期由 scripts/stage-blobs.mjs 写入 deploy-specific
@@ -174,9 +176,23 @@ export default async (req, context) => {
     return json({ code: 400, error: '请提供 IP：GET /api/geoip/1.2.3.4 或 GET /api/geoip?ip=1.2.3.4' }, 400);
   }
 
-  // 数据源：db（别名 source），默认纯真 qqwry
+  // 语言：lang=zh（默认，中文）| lang=en（英文名，缺英文回退中文）；非法值报 400
+  // 先于 db 解析，因为英文模式下 db 的默认值取决于 lang。
+  const langRaw = (url.searchParams.get('lang') || '').trim().toLowerCase();
+  const lang = normalizeLang(langRaw);
+  if (!lang) {
+    return json(
+      { code: 400, errorCode: 'INVALID_LANG', error: `不支持的 lang：${langRaw}（可选 zh / en）` },
+      400,
+    );
+  }
+
+  // 数据源：db（别名 source）。默认纯真 qqwry；但 lang=en 且未显式指定 db 时
+  // 默认 all（信息最全：mmdb 出国家/坐标，qqwry+映射表补中文省市/运营商的英文译名）。
+  // 显式指定的 db 一律尊重，不被 lang 覆盖。
   const dbRaw = url.searchParams.get('db') ?? url.searchParams.get('source') ?? '';
-  const db = normalizeDb(dbRaw);
+  const dbExplicit = dbRaw.trim() !== '';
+  const db = dbExplicit ? normalizeDb(dbRaw) : lang === 'en' ? 'all' : 'qqwry';
   if (!db) {
     return json(
       {
@@ -184,16 +200,6 @@ export default async (req, context) => {
         errorCode: 'INVALID_DB',
         error: `不支持的 db：${dbRaw}（可选 qqwry / ip2region / mmdb / all）`,
       },
-      400,
-    );
-  }
-
-  // 语言：lang=zh（默认，中文）| lang=en（英文名，缺英文回退中文）；非法值报 400
-  const langRaw = (url.searchParams.get('lang') || '').trim().toLowerCase();
-  const lang = normalizeLang(langRaw);
-  if (!lang) {
-    return json(
-      { code: 400, errorCode: 'INVALID_LANG', error: `不支持的 lang：${langRaw}（可选 zh / en）` },
       400,
     );
   }
