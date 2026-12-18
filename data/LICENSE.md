@@ -17,11 +17,13 @@ GeoLite2（MaxMind 官方范例）：
 
 > This product includes GeoLite data created by MaxMind, available from [https://www.maxmind.com](https://www.maxmind.com).
 
-纯真 CZ88（官网"方式一"，本项目已用于首页页脚）：
+纯真 CZ88（官网"方式一"原文）：
 
 ```html
 <p>IP地址位置数据由<a href="https://www.cz88.net">纯真CZ88</a>提供支持</p>
 ```
+
+本项目首页页脚实际采用加了"部分"二字的变体——"部分IP地址位置数据由纯真CZ88提供支持"（英文："Partial IP location data provided by CZ88"）：因为本项目为五库合并查询，省/市/运营商主要来自纯真，但坐标来自 GeoLite2、区县与部分记录来自 ip2region，英文模式下省/市还取自 GeoLite2；加"部分"可避免把全部位置数据都归给纯真。署名要素（数据来源"纯真CZ88"+ 官网链接）均保留，仅对范围措辞作事实性限定，不改变署名主体。
 
 ## 需要注意的几点
 
