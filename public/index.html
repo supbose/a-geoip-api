@@ -178,7 +178,7 @@
       <tbody>
         <tr><td><code>ip</code></td><td>IPv4 / IPv6</td><td data-i18n-html="ipDesc">路径段或 <code>?ip=</code> 二选一；都不给则查访问者自己</td></tr>
         <tr><td data-i18n-html="dbAliasCell"><code>db</code><br>（别名 <code>source</code>）</td><td data-i18n-html="dbValuesCell"><code>qqwry</code>（默认）<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code></td><td data-i18n-html="dbDesc">数据源；<code>all</code> 为三库按维度合并，逐字段由 <code>sources</code> 标注来源</td></tr>
-        <tr><td><code>lang</code></td><td data-i18n-html="langValuesCell"><code>zh</code>（默认）<br><code>en</code></td><td data-i18n-html="langDesc">地名语言；<code>en</code> 时国家/省/市/大洲取英文名，缺英文回退中文，非法值报 400</td></tr>
+        <tr><td><code>lang</code></td><td data-i18n-html="langValuesCell"><code>zh</code>（默认）<br><code>en</code></td><td data-i18n-html="langDesc">地名语言；<code>en</code> 时国家/省/市/大洲取英文名，City 缺英文时把中文地名译成拼音（如四川→Sichuan），均未命中保留中文，非法值报 400</td></tr>
         <tr><td><code>type</code></td><td><code>ip4</code><br><code>ip6</code></td><td data-i18n-html="typeDesc">校验地址族：显式 IP 不符报 400，访问者连接不符报 404</td></tr>
       </tbody>
     </table>
@@ -186,7 +186,7 @@
     <h3 data-i18n="docsResponse">响应结构</h3>
     <p data-i18n-html="respP">成功返回 <code>{"code":200,"data":{...}}</code>；失败返回 <code>{"code":状态码,"errorCode":"...","error":"..."}</code>。跨域 <code>Access-Control-Allow-Origin: *</code>；显式 IP 查询走 CDN 缓存，查访问者自己不缓存。</p>
     <ul>
-      <li data-i18n-html="resp1"><code>data.db</code> 本次实际数据源；<code>data.sources</code> 逐字段来源（<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>）</li>
+      <li data-i18n-html="resp1"><code>data.db</code> 本次实际数据源；<code>data.sources</code> 逐字段来源（<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>；经翻译的字段标为 <code>qqwry+map</code>）</li>
       <li data-i18n-html="resp2"><code>data.districts</code>（区县）仅纯真命中有值；<code>data.geoCenter</code>（坐标）仅 <code>db</code> 含 <code>mmdb</code> 时提供</li>
       <li data-i18n-html="resp3"><code>iana</code> 国家中文名、<code>ianaEn</code> 国家码；区划编码无数据来源，不输出</li>
     </ul>
@@ -275,11 +275,11 @@ const T = {
     dbValuesCell: `<code>qqwry</code>（默认）<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code>`,
     dbDesc: `数据源；<code>all</code> 为三库按维度合并，逐字段由 <code>sources</code> 标注来源`,
     langValuesCell: `<code>zh</code>（默认）<br><code>en</code>`,
-    langDesc: `地名语言；<code>en</code> 时国家/省/市/大洲取英文名，缺英文回退中文，非法值报 400`,
+    langDesc: `地名语言；<code>en</code> 时国家/省/市/大洲取英文名，City 缺英文时把中文地名译成拼音（如四川→Sichuan），均未命中保留中文，非法值报 400`,
     typeDesc: `校验地址族：显式 IP 不符报 400，访问者连接不符报 404`,
     docsResponse: `响应结构`,
     respP: `成功返回 <code>{"code":200,"data":{...}}</code>；失败返回 <code>{"code":状态码,"errorCode":"...","error":"..."}</code>。跨域 <code>Access-Control-Allow-Origin: *</code>；显式 IP 查询走 CDN 缓存，查访问者自己不缓存。`,
-    resp1: `<code>data.db</code> 本次实际数据源；<code>data.sources</code> 逐字段来源（<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>）`,
+    resp1: `<code>data.db</code> 本次实际数据源；<code>data.sources</code> 逐字段来源（<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>；经翻译的字段标为 <code>qqwry+map</code>）`,
     resp2: `<code>data.districts</code>（区县）仅纯真命中有值；<code>data.geoCenter</code>（坐标）仅 <code>db</code> 含 <code>mmdb</code> 时提供`,
     resp3: `<code>iana</code> 国家中文名、<code>ianaEn</code> 国家码；区划编码无数据来源，不输出`,
     docsErrors: `错误码`, thStatus: `状态码`, thMeaning: `含义`,
@@ -320,11 +320,11 @@ const T = {
     dbValuesCell: `<code>qqwry</code> (default)<br><code>ip2region</code><br><code>mmdb</code><br><code>all</code>`,
     dbDesc: `Data source; <code>all</code> merges by dimension, each field tagged in <code>sources</code>`,
     langValuesCell: `<code>zh</code> (default)<br><code>en</code>`,
-    langDesc: `Place names; <code>en</code> uses English country/province/city/continent, falling back to Chinese when unavailable. Invalid values return 400`,
+    langDesc: `Place names; <code>en</code> uses English country/province/city/continent, otherwise transliterates Chinese names (e.g. Sichuan), keeping Chinese if no match. Invalid values return 400`,
     typeDesc: `Address family check: explicit IP mismatch → 400, visitor mismatch → 404`,
     docsResponse: `Response`,
     respP: `Success: <code>{"code":200,"data":{...}}</code>; failure: <code>{"code":status,"errorCode":"...","error":"..."}</code>. CORS <code>Access-Control-Allow-Origin: *</code>; explicit IPs are CDN-cached, the visitor's own IP is not.`,
-    resp1: `<code>data.db</code> source actually used; <code>data.sources</code> per-field origin (<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>)`,
+    resp1: `<code>data.db</code> source actually used; <code>data.sources</code> per-field origin (<code>qqwry</code> / <code>ip2region</code> / <code>mmdb</code> / <code>mmdb-asn</code> / <code>fallback</code>; translated fields tagged <code>qqwry+map</code>)`,
     resp2: `<code>data.districts</code> (district) only when qqwry hits; <code>data.geoCenter</code> (coordinates) only when <code>db</code> includes <code>mmdb</code>`,
     resp3: `<code>iana</code> Chinese country name, <code>ianaEn</code> country code; no administrative codes are emitted`,
     docsErrors: `Error codes`, thStatus: `Status`, thMeaning: `Meaning`,
