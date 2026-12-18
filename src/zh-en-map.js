@@ -143,12 +143,48 @@ export const COUNTRY_EN = {
   朝鲜: 'North Korea', 蒙古: 'Mongolia', 乌克兰: 'Ukraine', 波兰: 'Poland',
 };
 
-/** 运营商：按包含匹配，长名在前。 */
+/**
+ * 国外行政区 / 城市 / 区县（qqwry 对这些非中国地名也给中文，按采样真实写法收录）。
+ * 与国内表分开存放；翻译时国内表优先、国外表兜底。未收录的保留中文，不虚构。
+ */
+export const FOREIGN_REGION_EN = {
+  // 美国州与城市
+  加利福尼亚州: 'California', 加利福尼亚: 'California', 弗吉尼亚州: 'Virginia', 弗吉尼亚: 'Virginia',
+  纽约州: 'New York', 华盛顿州: 'Washington', 得克萨斯州: 'Texas', 德州: 'Texas',
+  佛罗里达州: 'Florida', 伊利诺伊州: 'Illinois', 马萨诸塞州: 'Massachusetts', 新泽西州: 'New Jersey',
+  圣克拉拉: 'Santa Clara', 山景城: 'Mountain View', 旧金山: 'San Francisco',
+  劳登县: 'Loudoun County', 阿什本: 'Ashburn', 西雅图: 'Seattle', 洛杉矶: 'Los Angeles',
+  芝加哥: 'Chicago', 波士顿: 'Boston', 纽约: 'New York', 圣何塞: 'San Jose',
+  // 其他国家和地区主要城市
+  平壤市: 'Pyongyang', 平壤: 'Pyongyang', 东京: 'Tokyo', 大阪: 'Osaka', 首尔: 'Seoul',
+  釜山: 'Busan', 伦敦: 'London', 巴黎: 'Paris', 柏林: 'Berlin', 莫斯科: 'Moscow',
+  新加坡: 'Singapore', 悉尼: 'Sydney', 墨尔本: 'Melbourne', 多伦多: 'Toronto',
+  温哥华: 'Vancouver', 香港: 'Hong Kong, China', 九龙: 'Kowloon, China',
+};
+
+/** 运营商：按包含匹配，长名在前（国外长名优先于国内简称，避免被抢先命中）。 */
 export const ISP_EN = [
+  // 国外 / 公共 DNS 长名
+  ['OpenDNS有限公司公众DNS服务器', 'OpenDNS'],
+  ['APNIC&CloudFlare公共DNS服务器', 'APNIC / Cloudflare DNS'],
+  ['IDC_Frontier东日本软银(SoftBank)数据中心', 'SoftBank IDC'],
+  ['谷歌公司DNS服务器', 'Google Public DNS'],
+  ['阿里巴巴anycast公共DNS', 'Alibaba Public DNS'],
+  ['朝鲜电脑研究中心', 'Korea Computer Research Center'],
+  ['Quad9(IBM)公共DNS', 'Quad9'],
+  ['SoftLayer数据中心', 'SoftLayer'],
+  // 国内全称
   ['中国电信', 'China Telecom'], ['中国联通', 'China Unicom'], ['中国移动', 'China Mobile'],
   ['中国广电', 'China Broadnet'], ['中国铁通', 'China Tietong'],
+  // 国内简称
   ['电信', 'China Telecom'], ['联通', 'China Unicom'], ['移动', 'China Mobile'],
   ['广电', 'China Broadnet'], ['铁通', 'China Tietong'],
+  // 国内云厂商与其他
+  ['阿里云', 'Alibaba Cloud'], ['腾讯云', 'Tencent Cloud'], ['华为云', 'Huawei Cloud'],
+  ['百度云', 'Baidu Cloud'],
+  // 国外短别名（保底）
+  ['谷歌', 'Google'], ['亚马逊', 'Amazon AWS'], ['微软', 'Microsoft'],
+  ['公共DNS', 'Public DNS'],
 ];
 
 const hasChinese = (s) => /[\u3400-\u9fff]/.test(String(s || ''));
@@ -185,12 +221,19 @@ export function normalizeRegion(raw) {
   return s.trim();
 }
 
-/** 翻译单个地区字段：已是英文则原样返回空（调用方跳过），未命中返回空（保留中文）。 */
-export function translateRegion(raw, table) {
+/**
+ * 翻译单个地区字段：已是英文则原样返回空（调用方跳过），未命中返回空（保留中文）。
+ * @param tables 一张或多张映射表，按顺序查找，命中即返回（国内表优先、国外表兜底）。
+ */
+export function translateRegion(raw, ...tables) {
   const s = String(raw || '').trim();
   if (!s || !hasChinese(s)) return '';
   const key = normalizeRegion(s);
-  return table[s] || table[key] || '';
+  for (const table of tables) {
+    const v = table[s] || table[key];
+    if (v) return v;
+  }
+  return '';
 }
 
 /** 翻译运营商：包含匹配，命中返回英文，否则空。 */
