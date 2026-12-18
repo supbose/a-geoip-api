@@ -11,6 +11,12 @@
  * continent_code qqwry → GeoLite2；country/province/city qqwry → ip2region → GeoLite2 zh-CN；
  * isp qqwry isp_domain → ip2region isp → ASN 组织名，再做中文运营商归一。
  *
+ * 语言参数 lang：
+ *   lang=zh（默认）  保持原样，不额外查询；国家/省/市取中文名，大洲取 code
+ *   lang=en          国家/省/市/大洲优先取 GeoLite2 City 的 names.en（如 China / Zhejiang /
+ *                    Hangzhou / Asia）；缺英文按 zh 的原优先级回退中文。db 不含 mmdb 时
+ *                    额外查一次 City 库专取英文（库已在内存，亚毫秒级）。非法值由调用方报 400。
+ *
  * 所选数据源都没有该 IP 的信息时返回 NOT_FOUND，避免返回全空记录。
  */
 
@@ -25,6 +31,14 @@ export function normalizeDb(value) {
   if (v === 'ip2region' || v === 'xdb') return 'ip2region';
   if (v === 'mmdb' || v === 'city' || v === 'geolite2') return 'mmdb';
   if (v === 'all' || v === 'auto') return 'all';
+  return null;
+}
+
+/** 归一 lang 参数；不认识的返回 null（由调用方报 400）。 */
+export function normalizeLang(value) {
+  const v = String(value === undefined || value === null ? '' : value).trim().toLowerCase();
+  if (v === '' || v === 'zh' || v === 'zh-cn' || v === 'cn') return 'zh';
+  if (v === 'en' || v === 'en-us') return 'en';
   return null;
 }
 
@@ -46,6 +60,11 @@ export class LookupError extends Error {
 }
 
 const str = (v) => (typeof v === 'string' ? v : '');
+// GeoLite2 名称对象的多语言取值，如 names.en / names['zh-CN']
+const nameIn = (obj, lang) => {
+  const names = obj && obj.names;
+  return names ? str(names[lang]) : '';
+};
 // 按优先级取第一个非空字符串，并一并记住它来自哪个库。
 // 候选形式为 [value, source]；取值规则与旧的 pick(primary, fallback) 完全等价。
 const first = (...cands) => {
@@ -92,7 +111,8 @@ export class GeoLookup {
   /**
    * 查询归属地。
    * @param {string} input IP 地址
-   * @param {{db?: string}} [options] 数据源（qqwry/ip2region/mmdb/all，默认 qqwry）
+   * @param {{db?: string, lang?: string}} [options] db 数据源（qqwry/ip2region/mmdb/all，默认 qqwry）；
+   *   lang=zh（默认，中文）| lang=en（英文名，缺英文回退中文）
    * @returns {Promise<object>}
    */
   async lookup(input, options = {}) {
@@ -100,9 +120,15 @@ export class GeoLookup {
     if (!ip) throw new LookupError(`无效的 IP 地址: ${input}`, 'INVALID_IP', String(input));
 
     const db = normalizeDb(options.db === undefined ? 'qqwry' : options.db) || 'qqwry';
+    const lang = normalizeLang(options.lang === undefined ? 'zh' : options.lang) || 'zh';
+    const wantEn = lang === 'en';
     const use = (name) => db === 'all' || db === name;
 
     const cityValue = use('mmdb') && this.city ? await this.city.lookup(ip.bytes) : null;
+    // lang=en 且所选 db 不含 mmdb 时补查一次 City 库专取英文名称。库已在实例内存中，
+    // 查询为亚毫秒级；NOT_FOUND 判定仍只依据所选 db，不改变原语义。
+    const enCity = wantEn && !use('mmdb') && this.city ? await this.city.lookup(ip.bytes) : null;
+    const nameCity = cityValue || enCity;
 
     const [asnValue, qqwry] = await Promise.all([
       use('mmdb') && this.asn ? this.asn.lookup(ip.bytes) : null,
@@ -119,7 +145,7 @@ export class GeoLookup {
     }
 
     const subdivision =
-      cityValue && Array.isArray(cityValue.subdivisions) ? cityValue.subdivisions[0] : null;
+      nameCity && Array.isArray(nameCity.subdivisions) ? nameCity.subdivisions[0] : null;
 
     const [ispName, ispSrc] = first(
       [q('isp_domain'), 'qqwry'],
@@ -127,10 +153,17 @@ export class GeoLookup {
       [asnValue && asnValue.autonomous_system_organization, 'mmdb-asn'],
     );
 
-    const [country, countrySrc] = first(
+    // lang=en 时优先取 City 的英文名；该字段缺失则按原优先级回退中文。
+    // first() 记录真正命中的来源，sources 不会因补查而虚构。
+    const pickName = (nameObj, ...zhCands) =>
+      wantEn
+        ? first([nameIn(nameObj, 'en'), 'mmdb'], ...zhCands, [nameIn(nameObj, 'zh-CN'), 'mmdb'])
+        : first(...zhCands, [nameIn(nameObj, 'zh-CN'), 'mmdb']);
+
+    const [country, countrySrc] = pickName(
+      nameCity && nameCity.country,
       [q('country_name'), 'qqwry'],
       [p('country_name'), 'ip2region'],
-      [cityValue && cityValue.country && cityValue.country.names && cityValue.country.names['zh-CN'], 'mmdb'],
     );
     // 国家码优先取各库真实值；都没有则留空（由前端显示 "—"），不返回字符串 "null"
     const [countryCode, countryCodeSrc] = first(
@@ -138,19 +171,26 @@ export class GeoLookup {
       [p('country_code'), 'ip2region'],
       [cityValue && cityValue.country && cityValue.country.iso_code, 'mmdb'],
     );
-    const [continent, continentSrc] = first(
-      [q('continent_code'), 'qqwry'],
-      [cityValue && cityValue.continent && cityValue.continent.code, 'mmdb'],
-    );
-    const [province, provinceSrc] = first(
+    const continentName = nameCity && nameCity.continent;
+    const [continent, continentSrc] = wantEn
+      ? first(
+          [nameIn(continentName, 'en'), 'mmdb'],
+          [q('continent_code'), 'qqwry'],
+          [continentName && continentName.code, 'mmdb'],
+        )
+      : first(
+          [q('continent_code'), 'qqwry'],
+          [cityValue && cityValue.continent && cityValue.continent.code, 'mmdb'],
+        );
+    const [province, provinceSrc] = pickName(
+      subdivision,
       [q('region_name'), 'qqwry'],
       [p('province'), 'ip2region'],
-      [subdivision && subdivision.names && subdivision.names['zh-CN'], 'mmdb'],
     );
-    const [city, citySrc] = first(
+    const [city, citySrc] = pickName(
+      nameCity && nameCity.city,
       [q('city_name'), 'qqwry'],
       [p('city'), 'ip2region'],
-      [cityValue && cityValue.city && cityValue.city.names && cityValue.city.names['zh-CN'], 'mmdb'],
     );
 
     // 字段对齐 cz88 的 code/data 结构（camelCase）。区划编码类（geocode、provinceCode、
