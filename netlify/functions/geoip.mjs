@@ -13,8 +13,9 @@
  * 库由仓库根目录 data/ 提供，构建期由 scripts/stage-blobs.mjs 写入 deploy-specific
  * Blobs（.netlify/blobs/deploy/geoip/），函数用 getDeployStore 读取。
  *
- * 冷启动：每个实例第一次调用会把库从 Blobs 下载到内存（五库约 144MB），
- * 此后该实例内的查询都是纯内存，微秒级。
+ * 冷启动按需加载：每个实例只在首次需要某个库时才从 Blobs 下载到内存。
+ * 默认 zh 查询只载 qqwry（40MB），db/lang 需要更多库时才增量补齐；
+ * 此后该实例内的查询都是纯内存，微秒级。loadStats.bytes 反映已实际加载的量。
  */
 
 import { Mmdb } from '../../src/mmdb.js';
@@ -38,8 +39,15 @@ const CORS = {
   'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
 };
 
-let ready = null;
+// 按需加载：每个库只在首次被需要时从 Blobs 下载并解析一次，之后常驻实例内存。
+// 默认 zh 查询只需 qqwry（40MB），不再为所有请求预载 143MB（冷启动下载量 ↓ 约 72%）。
+// readers 原地填充；getLookup() 每次把最新 readers 同步进复用的 GeoLookup 实例。
+const readers = { city: null, asn: null, qqwry: null, ip2regionV4: null, ip2regionV6: null };
+const ALL_KEYS = Object.keys(FILES);
+const loading = new Map(); // key -> Promise，保证并发请求对同一库只加载一次
+let ready = null; // GeoLookup 实例（复用，内部 readers 引用会更新）
 let loadStats = null;
+let storePromise = null;
 
 async function loadOne(store, prefix, key) {
   const name = prefix ? `${prefix}/${key}` : key;
@@ -49,60 +57,66 @@ async function loadOne(store, prefix, key) {
   return { bytes: buf, etag: meta.etag };
 }
 
-async function load() {
-  const started = Date.now();
-  const store = await openStore(process.env.BLOB_STORE || 'geoip');
-  const prefix = process.env.DB_PREFIX || '';
-
-  const [city, asn, qqwry, v4, v6] = await Promise.all([
-    loadOne(store, prefix, FILES.city),
-    loadOne(store, prefix, FILES.asn),
-    loadOne(store, prefix, FILES.qqwry),
-    loadOne(store, prefix, FILES.ip2regionV4),
-    loadOne(store, prefix, FILES.ip2regionV6),
-  ]);
-
-  if (!qqwry && !city && !v4 && !v6) {
-    throw new Error('Blobs 中没有可用的数据库：至少需要 qqwry.ipdb / GeoLite2-City.mmdb / ip2region xdb 之一');
-  }
-
-  const [cityReader, asnReader, qqwryReader] = await Promise.all([
-    city ? Mmdb.open(new MemorySource(FILES.city, city.bytes)) : null,
-    asn ? Mmdb.open(new MemorySource(FILES.asn, asn.bytes)) : null,
-    qqwry ? IpdbReader.open(new MemorySource(FILES.qqwry, qqwry.bytes)) : null,
-  ]);
-
-  const v4Reader = v4 ? XdbReader.open(v4.bytes, FILES.ip2regionV4) : null;
-  const v6Reader = v6 ? XdbReader.open(v6.bytes, FILES.ip2regionV6) : null;
-
-  loadStats = {
-    ms: Date.now() - started,
-    bytes: [city, asn, qqwry, v4, v6].filter(Boolean).reduce((sum, f) => sum + f.bytes.length, 0),
-    versions: {
-      city: city && city.etag,
-      asn: asn && asn.etag,
-      qqwry: qqwry && qqwry.etag,
-      ip2regionV4: v4 && v4.etag,
-      ip2regionV6: v6 && v6.etag,
-    },
-  };
-
-  return new GeoLookup({
-    city: cityReader,
-    asn: asnReader,
-    qqwry: qqwryReader,
-    ip2regionV4: v4Reader,
-    ip2regionV6: v6Reader,
-  });
+function getStore() {
+  if (!storePromise) storePromise = openStore(process.env.BLOB_STORE || 'geoip');
+  return storePromise;
 }
 
-function getLookup() {
-  if (!ready) {
-    ready = load().catch((err) => {
-      ready = null; // 下次请求重试
-      throw err;
-    });
-  }
+/** 加载单个库；同一 key 并发只跑一次，失败后清掉 Promise 以便下次重试。 */
+function ensure(key) {
+  if (readers[key]) return Promise.resolve(readers[key]);
+  if (loading.has(key)) return loading.get(key);
+  const prefix = process.env.DB_PREFIX || '';
+  const task = (async () => {
+    const started = Date.now();
+    const store = await getStore();
+    const raw = await loadOne(store, prefix, FILES[key]);
+    if (!raw) return null; // 该库不存在：留 null，查询侧按缺库处理
+    let reader;
+    switch (key) {
+      case 'city': reader = await Mmdb.open(new MemorySource(FILES.city, raw.bytes)); break;
+      case 'asn': reader = await Mmdb.open(new MemorySource(FILES.asn, raw.bytes)); break;
+      case 'qqwry': reader = await IpdbReader.open(new MemorySource(FILES.qqwry, raw.bytes)); break;
+      case 'ip2regionV4': reader = XdbReader.open(raw.bytes, FILES.ip2regionV4); break;
+      case 'ip2regionV6': reader = XdbReader.open(raw.bytes, FILES.ip2regionV6); break;
+      default: throw new Error(`未知库 ${key}`);
+    }
+    readers[key] = reader;
+    if (!loadStats) loadStats = { ms: 0, bytes: 0, versions: {} };
+    loadStats.ms += Date.now() - started;
+    loadStats.bytes += raw.bytes.length;
+    loadStats.versions[key] = raw.etag;
+    return reader;
+  })().catch((err) => {
+    throw err;
+  }).finally(() => {
+    loading.delete(key);
+  });
+  loading.set(key, task);
+  return task;
+}
+
+/**
+ * 本次请求真正需要的库：
+ * - db=qqwry → 仅 qqwry；db=ip2region → 仅 v4/v6；db=mmdb → city+asn；db=all → 全部。
+ * - lang=en 且 db 不含 mmdb 时补查 City 取英文名，与 lookup.js 的 enCity 分支保持一致。
+ */
+function keysFor(db, lang) {
+  const need = new Set();
+  if (db === 'qqwry' || db === 'all') need.add('qqwry');
+  if (db === 'ip2region' || db === 'all') { need.add('ip2regionV4'); need.add('ip2regionV6'); }
+  if (db === 'mmdb' || db === 'all') { need.add('city'); need.add('asn'); }
+  if (lang === 'en' && db !== 'mmdb' && db !== 'all') need.add('city');
+  return [...need];
+}
+
+/** 确保所需库加载完毕，返回复用查询器。keys 省略表示全量（供 healthz 使用）。 */
+async function getLookup(keys = ALL_KEYS) {
+  await Promise.all(keys.map(ensure));
+  // GeoLookup 构造函数是解构赋值（值拷贝），需把最新 readers 同步进复用实例，
+  // 否则后加载的库对已创建的实例不可见。
+  if (!ready) ready = new GeoLookup(readers);
+  else Object.assign(ready, readers);
   return ready;
 }
 
@@ -147,7 +161,8 @@ export default async (req, context) => {
 
   if (tail === 'healthz') {
     try {
-      const lookup = await getLookup();
+      // healthz 是诊断端点：保持"探测全库"语义，触发所有库加载（不改变既有断言与状态栏）
+      const lookup = await getLookup(ALL_KEYS);
       return json(
         {
           ok: true,
@@ -239,7 +254,7 @@ export default async (req, context) => {
   }
 
   try {
-    const lookup = await getLookup();
+    const lookup = await getLookup(keysFor(db, lang));
     const result = await lookup.lookup(input, { db, lang });
     // 明确指定了 IP 才允许 CDN 缓存；查访问者自己时绝不能缓存，
     // 否则不同访客会拿到同一条（代理/边缘缓存的）结果。
