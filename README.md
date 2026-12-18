@@ -170,8 +170,13 @@ City 缺英文时按上述优先级回退中文，再用内置映射表（`src/z
 `countryCode` / `ianaEn`（国家码）、`geoCenter` 不受 `lang` 影响；`districts` 值受 `lang` 影响。
 
 `data.sources` 逐字段标注本次取值来自哪个库（值为 `qqwry` / `ip2region` / `mmdb` / `mmdb-asn` / `fallback`；
-经映射表翻译的字段标为 `<库>+map`，如 `qqwry+map`；未命中的维度不列出）。`db=all` 时不同维度可能来自不同库——例如行政区取自纯真、坐标取自 GeoLite2——
-两者描述的是 IP 注册地与城市中心点，可能不一致；对一致性敏感的场景请按维度采信或显式指定 `db`。
+经映射表翻译的字段标为 `<库>+map`，如 `qqwry+map`；未命中的维度不列出）。
+
+**字段来源由 `lang` 决定，不由 `db` 决定**：默认 `lang=zh` 时国家/省/市优先取纯真（`qqwry`），坐标取自 GeoLite2；
+`lang=en` 时则优先取 GeoLite2 City 的英文名——即便 `db=qqwry` 也会补查 City 库取英文名（此时 `sources.city=mmdb`）。
+因此 `db=all` + 默认中文时，行政区取自纯真、坐标取自 GeoLite2，两者分别描述 IP 注册地与城市中心点，可能不一致；
+`db=all` + 英文时行政区与坐标都来自 GeoLite2，而 `districts` / `isp` 仍来自纯真（经映射表翻译后标 `qqwry+map`）。
+对一致性敏感的场景请按维度采信 `sources` 或显式指定 `db`。
 
 错误码：非法 IP `400` + `errorCode:"INVALID_IP"`；非法 `lang` `400` + `errorCode:"INVALID_LANG"`；
 查不到 `404` + `errorCode:"NOT_FOUND"`；库未加载 `503`（healthz）或 `500`。所有响应带 `Access-Control-Allow-Origin: *`，显式 IP 查询带 CDN 缓存头，

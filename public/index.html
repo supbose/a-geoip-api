@@ -215,7 +215,8 @@
       <b>db=qqwry | ip2region | mmdb | all</b> 切换，<b>lang=zh | en</b> 切换地名语言，<b>type=ip4 | ip6</b> 校验地址族。<br>
       留空 <b>/api/geoip</b> 查访问者自己；查不到 <b>404 + errorCode NOT_FOUND</b>；
       districts 仅纯真命中有值；geoCenter 仅 db 含 mmdb 时提供。
-      <b>sources</b> 标注各字段来自哪个库；db=all 时行政区与坐标可能来自不同库。
+      <b>sources</b> 标注各字段来自哪个库；字段来源由 <b>lang</b> 决定而非 db：中文时行政区取自纯真、坐标取自 GeoLite2，
+      英文时行政区与坐标都取自 GeoLite2（db=qqwry 也会补查），districts / isp 仍来自纯真。
     </p>
   </aside>
 </div>
@@ -286,7 +287,7 @@ const T = {
     err1: `IP 地址非法`, err2: `db、type 或 lang 取值不支持`,
     err3: `显式 IP 与 type 指定的地址族不符`, err4: `库中查不到该 IP`,
     err5: `访问者连接没有 type 指定的地址族`, err6: `函数内部错误 / 库未加载（healthz）`,
-    apiNote: `面板里的请求与响应就是左侧这次检测的真实结果；默认数据源 <b>纯真库（qqwry）</b>（<b>lang=en</b> 且未指定时默认 <b>all</b>），<b>db=qqwry | ip2region | mmdb | all</b> 切换，<b>lang=zh | en</b> 切换地名语言，<b>type=ip4 | ip6</b> 校验地址族。<br>留空 <b>/api/geoip</b> 查访问者自己；查不到 <b>404 + errorCode NOT_FOUND</b>；districts 仅纯真命中有值；geoCenter 仅 db 含 mmdb 时提供。<b>sources</b> 标注各字段来自哪个库；db=all 时行政区与坐标可能来自不同库。`,
+    apiNote: `面板里的请求与响应就是左侧这次检测的真实结果；默认数据源 <b>纯真库（qqwry）</b>（<b>lang=en</b> 且未指定时默认 <b>all</b>），<b>db=qqwry | ip2region | mmdb | all</b> 切换，<b>lang=zh | en</b> 切换地名语言，<b>type=ip4 | ip6</b> 校验地址族。<br>留空 <b>/api/geoip</b> 查访问者自己；查不到 <b>404 + errorCode NOT_FOUND</b>；districts 仅纯真命中有值；geoCenter 仅 db 含 mmdb 时提供。<b>sources</b> 标注各字段来自哪个库；字段来源由 <b>lang</b> 决定而非 db：中文时行政区取自纯真、坐标取自 GeoLite2，英文时行政区与坐标都取自 GeoLite2（db=qqwry 也会补查），districts / isp 仍来自纯真。`,
     footTitle: `数据来源与协议`,
     footGeo: `GeoLite2 City/ASN · <a href="https://www.maxmind.com/en/geolite-free-ip-geolocation-data" target="_blank" rel="noopener">MaxMind</a> · 协议 <a href="https://www.maxmind.com/en/geolite2/eula" target="_blank" rel="noopener">GeoLite EULA</a>`,
     footQq: `qqwry.ipdb · <a href="https://www.cz88.net/geo-public" target="_blank" rel="noopener">纯真 CZ88</a> · 协议 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>`,
@@ -331,7 +332,7 @@ const T = {
     err1: `Invalid IP address`, err2: `Unsupported db, type or lang value`,
     err3: `Explicit IP does not match the requested address family`, err4: `IP not found in any database`,
     err5: `Visitor connection has no address of the requested family`, err6: `Internal error / databases not loaded (healthz)`,
-    apiNote: `The request and response below are the real result of the lookup on the left. Default source is <b>qqwry</b> (defaults to <b>all</b> when <b>lang=en</b> and db is omitted); switch with <b>db=qqwry | ip2region | mmdb | all</b>, switch place names with <b>lang=zh | en</b>, and check the address family with <b>type=ip4 | ip6</b>.<br>Leave <b>/api/geoip</b> empty to look up the visitor; a miss returns <b>404 + errorCode NOT_FOUND</b>; districts only when qqwry hits; geoCenter only when db includes mmdb. <b>sources</b> tags each field's origin; with db=all the administrative area and coordinates may come from different databases.`,
+    apiNote: `The request and response below are the real result of the lookup on the left. Default source is <b>qqwry</b> (defaults to <b>all</b> when <b>lang=en</b> and db is omitted); switch with <b>db=qqwry | ip2region | mmdb | all</b>, switch place names with <b>lang=zh | en</b>, and check the address family with <b>type=ip4 | ip6</b>.<br>Leave <b>/api/geoip</b> empty to look up the visitor; a miss returns <b>404 + errorCode NOT_FOUND</b>; districts only when qqwry hits; geoCenter only when db includes mmdb. <b>sources</b> tags each field's origin; field origin depends on <b>lang</b>, not db: in Chinese mode the administrative area comes from qqwry and coordinates from GeoLite2; in English mode both come from GeoLite2 (qqwry also triggers an mmdb lookup), while districts / isp still come from qqwry.`,
     footTitle: `Data sources & licenses`,
     footGeo: `GeoLite2 City/ASN · <a href="https://www.maxmind.com/en/geolite-free-ip-geolocation-data" target="_blank" rel="noopener">MaxMind</a> · License <a href="https://www.maxmind.com/en/geolite2/eula" target="_blank" rel="noopener">GeoLite EULA</a>`,
     footQq: `qqwry.ipdb · <a href="https://www.cz88.net/geo-public" target="_blank" rel="noopener">CZ88</a> · License <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>`,
