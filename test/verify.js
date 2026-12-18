@@ -165,11 +165,12 @@ await check('lang=en 默认 db=qqwry 补查 City 库不破坏查询', async () =
   expect(typeof body.data.country === 'string' && body.data.country !== '', JSON.stringify(body.data));
 });
 
-await check('lang=en 缺英文时回退中文（db=all，8.8.8.8 城市无英文名）', async () => {
+await check('lang=en 外国地名翻译为英文（db=all，8.8.8.8 加州/圣克拉拉）', async () => {
   const r = await call('https://site.test/api/geoip/8.8.8.8?db=all&lang=en');
   const body = await r.json();
   expect(body.code === 200, JSON.stringify(body));
-  expect(/[一-龥]/.test(body.data.city), `city 应回退中文：${body.data.city}`);
+  expect(body.data.city === 'Santa Clara', `city 应为英文：${body.data.city}`);
+  expect(body.data.province === 'California', `province 应为英文：${body.data.province}`);
   expect(typeof body.data.country === 'string' && body.data.country !== '', JSON.stringify(body.data));
 });
 
@@ -205,11 +206,41 @@ await check('lang=en mmdb 缺国家时中文国家也翻译（1.1.1.1 → Austra
   expect(d.sources.country === 'qqwry+map', JSON.stringify(d.sources));
 });
 
-await check('lang=en 未收录的外国地名保留中文，不虚构', async () => {
-  const r = await call('https://site.test/api/geoip/8.8.8.8?lang=en');
-  const d = (await r.json()).data;
-  expect(d.city && /[一-龥]/.test(d.city), `应保留中文：${d.city}`);
-  expect(d.sources.city === 'qqwry', JSON.stringify(d.sources));
+await check('lang=en 未收录的外国地名保留中文，不虚构（纯函数）', async () => {
+  const { translateRegion, CITY_EN, FOREIGN_REGION_EN } = await import('../src/zh-en-map.js');
+  expect(translateRegion('银河系中心市', CITY_EN, FOREIGN_REGION_EN) === '', '未收录应返回空（调用方保留中文）');
+  expect(translateRegion('San Francisco', CITY_EN, FOREIGN_REGION_EN) === '', '已是英文应返回空');
+  expect(translateRegion('成都', CITY_EN, FOREIGN_REGION_EN) === 'Chengdu', '已收录应命中英文');
+});
+
+await check('lang=en 未指定 db 时默认 all，zh 默认 qqwry', async () => {
+  const en = (await (await call('https://site.test/api/geoip/223.5.5.5?lang=en')).json()).data;
+  const zh = (await (await call('https://site.test/api/geoip/223.5.5.5')).json()).data;
+  expect(en.db === 'all', `en 默认库应为 all：${en.db}`);
+  expect(zh.db === 'qqwry', `zh 默认库应为 qqwry：${zh.db}`);
+  expect(typeof en.geoCenter?.latitude === 'string', 'all 模式应带 mmdb 坐标');
+});
+
+await check('显式 db 不被 lang=en 覆盖', async () => {
+  for (const [db, exp] of [['qqwry', 'qqwry'], ['mmdb', 'mmdb'], ['ip2region', 'ip2region']]) {
+    const d = (await (await call(`https://site.test/api/geoip/223.5.5.5?lang=en&db=${db}`)).json()).data;
+    expect(d.db === exp, `显式 ${db} 应保持：${d.db}`);
+  }
+});
+
+await check('lang=en 外国省市/区县/ISP 翻译为英文（8.8.8.8）', async () => {
+  const d = (await (await call('https://site.test/api/geoip/8.8.8.8?lang=en')).json()).data;
+  expect(d.province === 'California' && d.city === 'Santa Clara', JSON.stringify(d));
+  expect(d.districts === 'Mountain View', `districts 应翻译：${d.districts}`);
+  expect(d.isp === 'Google Public DNS', `isp 应翻译：${d.isp}`);
+  expect(!/[一-龥]/.test([d.country, d.province, d.city, d.districts, d.isp].join('')), '全字段应无中文残留');
+});
+
+await check('lang=en 外国 ISP 映射（OpenDNS / Cloudflare）', async () => {
+  const dns = (await (await call('https://site.test/api/geoip/208.67.222.222?lang=en')).json()).data;
+  expect(dns.isp === 'OpenDNS', `OpenDNS isp：${dns.isp}`);
+  const cf = (await (await call('https://site.test/api/geoip/1.0.0.1?lang=en')).json()).data;
+  expect(!/[一-龥]/.test(String(cf.isp || '')), `Cloudflare isp 应无中文：${cf.isp}`);
 });
 
 await check('lang=zh 不受翻译层影响（默认中文原样）', async () => {

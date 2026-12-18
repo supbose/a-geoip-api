@@ -22,7 +22,7 @@
 
 import { parseIp } from './ipaddr.js';
 import {
-  COUNTRY_EN, PROVINCE_EN, CITY_EN, translateRegion, translateIsp,
+  COUNTRY_EN, PROVINCE_EN, CITY_EN, FOREIGN_REGION_EN, translateRegion, translateIsp,
 } from './zh-en-map.js';
 
 export const DB_MODES = ['qqwry', 'ip2region', 'mmdb', 'all'];
@@ -229,8 +229,11 @@ export class GeoLookup {
     if (wantEn) {
       const zhFields = [
         ['country', (v) => translateRegion(v, COUNTRY_EN), countrySrc],
-        ['province', (v) => translateRegion(v, PROVINCE_EN), provinceSrc],
-        ['city', (v) => translateRegion(v, CITY_EN), citySrc],
+        // 省市：国内表优先，国外表兜底（qqwry 对非中国 IP 也给中文省市）
+        ['province', (v) => translateRegion(v, PROVINCE_EN, FOREIGN_REGION_EN), provinceSrc],
+        ['city', (v) => translateRegion(v, CITY_EN, FOREIGN_REGION_EN), citySrc],
+        // 区县同样是 qqwry 中文（如「山景城」「阿什本」），命中则翻译
+        ['districts', (v) => translateRegion(v, FOREIGN_REGION_EN, CITY_EN), 'qqwry'],
       ];
       for (const [field, translate, src] of zhFields) {
         const en = translate(data[field]);
