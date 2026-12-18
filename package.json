@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  },
+  "description": "Netlify Function：从 data/ 经 Blobs 加载 GeoLite2 / qqwry / ip2region 并返回 IP 归属地",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "name": "geoip-netlify",
+  "private": true,
+  "scripts": {
+    "bench": "node bench/load.js",
+    "deploy": "node scripts/deploy-local.mjs",
+    "dev": "npx --yes netlify-cli@27 dev",
+    "upload:blobs": "node scripts/upload-site-blobs.mjs",
+    "verify": "node test/verify.js"
+  },
+  "type": "module",
+  "version": "1.0.7"
+}

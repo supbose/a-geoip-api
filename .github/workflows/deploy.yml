@@ -1,0 +1,85 @@
+# 每周自动更新 IP 数据库
+#
+# 前置条件：
+#   1. 仓库须在 GitHub 上公开且已启用 Actions（当前 .cnb.yml 的同步目标
+#      github.com/supbose/a-geoip-api 需先建好并公开，本 workflow 才会运行）；
+#   2. 需在仓库 Settings → Secrets and variables → Actions 中配置 ACCESS_TOKEN：
+#      classic PAT 勾 repo 权限，或 fine-grained PAT 对目标仓库授予 Contents: write。
+#      外部数据源匿名拉取，不需要 token；ACCESS_TOKEN 仅供 git push 使用。
+#
+# 行为：每周一北京时间 00:00 拉取上游最新开源库，与 data/ 现有文件按 sha256 对比，
+#       只在内容真正变化时覆盖并提交；无变化则什么都不做（不产生空提交、不触发部署）。
+#       提交 push 到 main 后，若 Netlify 已连接该仓库，云端构建会自动执行
+#       netlify.toml 的 build command（stage-blobs）把新库上传为 deploy Blobs。
+#
+# 时区说明：GitHub Actions 的 cron 一律按 UTC 计算。北京时间周一 00:00 = UTC 周日 16:00，
+#           故 cron 写 '0 16 * * 0'（0=周日）。
+# 频率说明：每周一次即可覆盖免费额度——每日 push 会触发约 30 次生产部署 × 15 积分，
+#           超过 Netlify Free 的 300 积分/月；每周约 4 次，可长期留在额度内。
+name: Update IP Databases
+
+on:
+  schedule:
+    - cron: '0 16 * * 0'   # 每周 UTC 周日 16:00 = 北京时间周一 00:00
+  workflow_dispatch:          # 支持手动触发
+
+# 同一 workflow 同时只允许一个运行实例，避免定时与手动触发重叠写 data/
+concurrency:
+  group: update-databases
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      # 使用 PAT（ACCESS_TOKEN）时权限由 token 本身决定，permissions 对其不生效；
+      # 保留 contents: write 仅用于声明本 job 的写入意图。
+      contents: write
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          # 用 ACCESS_TOKEN（PAT）检出，push 才会被允许
+          token: ${{ secrets.ACCESS_TOKEN }}
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 拉取并更新数据库
+        id: update_db
+        run: node scripts/update-databases.mjs
+
+      - name: 校验库文件（stage-blobs）
+        # 仅当有库更新时跑：确认五个库文件齐备且可正常复制，避免把残缺状态提交上去。
+        # 注意：此步骤在 CI runner 生成的 .netlify/blobs/deploy/ 是临时的、不入 git；
+        #       真正上线依赖 push 后 Netlify 云端构建再跑一次本脚本。
+        if: steps.update_db.outputs.changed == 'true'
+        run: node scripts/stage-blobs.mjs
+
+      - name: 提交并推送变更
+        if: steps.update_db.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "没有实际文件变更，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore(db): 每周自动更新 IP 数据库"
+          git push
+          echo "已推送数据库更新，Netlify 云端构建将自动部署新库"
+        # git push 的凭据来自上面 checkout 步骤写入 .git/config 的 ACCESS_TOKEN。
+        # PAT 触发的 push 会触发 GitHub 的 push 事件；本 workflow 只监听
+        # schedule / workflow_dispatch，没有 push 触发器，因此不会自我循环。
+        # Netlify 的云端构建由该 push 触发，属于预期行为。
+        env:
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+
+      - name: 无更新提示
+        if: steps.update_db.outputs.changed != 'true'
+        run: echo "所有数据库均为最新，无需提交或部署"

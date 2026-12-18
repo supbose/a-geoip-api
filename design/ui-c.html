@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设计稿 C · 明暗自适应（克制）— IP 归属地查询</title>
+<style>
+  :root{
+    color-scheme:light dark;
+    --accent:#6d5cf6; --accent-soft:rgba(109,92,246,.12);
+    --page:#f7f6fb; --card:#ffffff; --ink:#1a1726; --muted:#6b6780; --dim:#8f8aa5;
+    --line:#e7e4f2; --code:#f3f1fa; --gold:#b26b00;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --page:#0e0c17; --card:#171423; --ink:#f2effc; --muted:#a29cba; --dim:#7b7592;
+      --line:#241f36; --code:#0b0913; --gold:#ffd166; --accent:#8b7bff; --accent-soft:rgba(139,123,255,.14);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink); background:var(--page);
+    font:15px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    padding:28px 18px 44px;
+  }
+  .top{max-width:1040px; margin:0 auto 26px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
+  .logo{display:flex; align-items:center; gap:10px; font-weight:650; letter-spacing:.01em}
+  .logo .mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(140deg,var(--accent),#4f8cff); display:grid; place-items:center; color:#fff; font-size:14px}
+  .status{display:flex; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--muted)}
+  .pill{padding:4px 11px; border-radius:999px; background:var(--accent-soft); color:var(--accent); border:1px solid var(--line)}
+  .pill.ok::before{content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:#22c55e; margin-right:6px; vertical-align:1px}
+
+  .cols{max-width:1040px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:20px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px 28px}
+  .card h2{margin:0 0 4px; font-size:13px; letter-spacing:.08em; color:var(--dim); font-weight:600; text-transform:uppercase}
+
+  .ip{font:700 40px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:-.02em; margin:6px 0 8px; color:var(--ink)}
+  .loc{color:var(--muted); font-size:15px; margin-bottom:18px}
+  .loc b{color:var(--ink); font-weight:600}
+
+  .kv{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border-radius:12px; overflow:hidden; border:1px solid var(--line)}
+  .kv div{background:var(--card); padding:13px 15px}
+  .kv span{display:block; color:var(--dim); font-size:12px; margin-bottom:2px}
+  .kv strong{font-size:15.5px; font-weight:600}
+  .kv strong.accent{color:var(--gold)}
+
+  .qbar{display:flex; gap:10px; margin-top:20px}
+  .qbar input{flex:1; padding:12px 15px; border-radius:10px; border:1px solid var(--line); background:var(--page); color:var(--ink); font:inherit; outline:none}
+  .qbar input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+  .qbar button{padding:0 20px; border-radius:10px; border:0; background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer}
+
+  .code{background:var(--code); border:1px solid var(--line); border-radius:12px; padding:15px 17px; overflow:auto; margin-top:14px}
+  .code pre{margin:0; font:12.5px/1.75 ui-monospace,Consolas,monospace; color:var(--ink)}
+  .k{color:var(--accent)} .s{color:var(--gold)} .c{color:var(--dim)}
+  .frame{color:var(--muted); font-size:12.5px; margin-bottom:6px}
+
+  .foot{max-width:1040px; margin:26px auto 0; color:var(--dim); font-size:12.5px; display:flex; flex-wrap:wrap; gap:6px 18px}
+
+  @media (max-width:880px){ .cols{grid-template-columns:1fr} .ip{font-size:32px} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><span class="mark">⌘</span> geoip</div>
+  <div class="status">
+    <span class="pill ok">五库已加载 · 149.6MB</span>
+    <span class="pill">City · ASN · qqwry</span>
+    <span class="pill">ip2region v4 + v6</span>
+  </div>
+</header>
+
+<div class="cols">
+  <section class="card" aria-labelledby="mine">
+    <h2 id="mine">你的 IP</h2>
+    <div class="ip">171.221.121.103</div>
+    <p class="loc"><b>中国</b> · 四川 · 成都 · 中国电信</p>
+
+    <div class="kv">
+      <div><span>国家</span><strong>中国</strong></div>
+      <div><span>国家码</span><strong>CN</strong></div>
+      <div><span>省份</span><strong>四川</strong></div>
+      <div><span>城市</span><strong>成都</strong></div>
+      <div><span>运营商</span><strong class="accent">中国电信</strong></div>
+      <div><span>大洲</span><strong>AS · 亚洲</strong></div>
+    </div>
+
+    <form class="qbar" onsubmit="return false">
+      <input placeholder="查询其他 IP，例如 223.5.5.5" aria-label="输入 IP 地址" spellcheck="false">
+      <button type="submit">查询</button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="api">
+    <h2 id="api">API</h2>
+    <p class="frame">GET /api/geoip/{ip} · 留空查当前 IP · 字段固定七项</p>
+    <div class="code"><pre><span class="c">$</span> curl https://geoip-supbose.netlify.app/api/geoip/223.5.5.5
+
+{
+  <span class="k">"ip"</span>: <span class="s">"223.5.5.5"</span>,
+  <span class="k">"continent_code"</span>: <span class="s">"AS"</span>,
+  <span class="k">"country_code"</span>: <span class="s">"CN"</span>,
+  <span class="k">"country"</span>: <span class="s">"中国"</span>,
+  <span class="k">"province"</span>: <span class="s">"浙江"</span>,
+  <span class="k">"city"</span>: <span class="s">"杭州"</span>,
+  <span class="k">"isp"</span>: <span class="s">"阿里巴巴anycast公共DNS"</span>
+}</pre></div>
+    <div class="code"><pre><span class="c">$</span> curl https://geoip-supbose.netlify.app/api/geoip/healthz
+
+{ <span class="k">"ok"</span>: <span class="s">true</span>, <span class="k">"load"</span>: { <span class="k">"ms"</span>: 3259, <span class="k">"bytes"</span>: 149655606 } }</pre></div>
+  </section>
+</div>
+
+<footer class="foot">
+  <span>数据源 qqwry → ip2region → GeoLite2</span>
+  <span>查不到返回 404 NOT_FOUND</span>
+  <span>IPv4 / IPv6 均可查</span>
+</footer>
+</body>
+</html>

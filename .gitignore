@@ -1,0 +1,7 @@
+node_modules/
+.netlify/
+.env
+*.log
+.dumate/
+
+# data/ 下的 IP 库需要提交（构建期复制到 Blobs），不要忽略

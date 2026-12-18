@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设计稿 B · 单栏聚焦大卡 — IP 归属地查询</title>
+<style>
+  :root{
+    --bg:#0c0a16; --ink:#f6f4ff; --muted:#9b93b8; --dim:#6e6788;
+    --gold:#ffd166; --violet:#8b6cf6; --blue:#4f8cff; --line:rgba(255,255,255,.09);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font:15px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(760px 420px at 50% -12%, rgba(139,108,246,.45), transparent 70%),
+      radial-gradient(900px 520px at 50% 108%, rgba(79,140,255,.22), transparent 70%),
+      var(--bg);
+    display:flex; align-items:center; justify-content:center; padding:36px 18px;
+  }
+  .card{
+    width:100%; max-width:660px; border-radius:24px; overflow:hidden;
+    background:linear-gradient(180deg, rgba(38,32,64,.92), rgba(20,17,38,.94));
+    border:1px solid var(--line); box-shadow:0 40px 90px rgba(0,0,0,.55);
+  }
+  .head{padding:26px 32px 0}
+  .kicker{display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:12.5px; letter-spacing:.08em}
+  .kicker::before{content:""; width:7px; height:7px; border-radius:50%; background:#6ee7a8; box-shadow:0 0 10px #6ee7a8}
+
+  .hero{padding:22px 32px 26px; border-bottom:1px solid var(--line)}
+  .hero .label{color:var(--dim); font-size:12.5px; letter-spacing:.1em; text-transform:uppercase}
+  .hero .ip{
+    margin:6px 0 10px; font:700 46px/1.15 ui-monospace,SFMono-Regular,Consolas,monospace;
+    letter-spacing:-.02em; background:linear-gradient(95deg,#fff 30%,#c9bdff 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero .loc{color:var(--ink); font-size:17px}
+  .hero .loc .m{color:var(--muted)}
+  .hero .meta{margin-top:14px; display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    padding:5px 11px; border-radius:999px; font-size:12.5px; color:#cdc6e8;
+    background:rgba(139,108,246,.14); border:1px solid rgba(139,108,246,.3);
+  }
+  .chip.gold{background:rgba(255,209,102,.12); border-color:rgba(255,209,102,.28); color:#ffd166}
+
+  .rows{padding:6px 32px 22px}
+  .row{display:grid; grid-template-columns:96px 1fr; gap:14px; padding:13px 0; border-bottom:1px dashed rgba(255,255,255,.07)}
+  .row:last-child{border-bottom:0}
+  .row dt{color:var(--dim); font-size:13px}
+  .row dd{margin:0; font-size:15.5px}
+
+  .query{padding:18px 32px 26px; border-top:1px solid var(--line)}
+  .qbar{display:flex; gap:10px}
+  .qbar input{
+    flex:1; padding:13px 16px; border-radius:11px; border:1px solid rgba(255,255,255,.14);
+    background:#0f0c1d; color:var(--ink); font:inherit; outline:none;
+  }
+  .qbar input:focus{border-color:var(--violet); box-shadow:0 0 0 3px rgba(139,108,246,.22)}
+  .qbar button{
+    padding:0 22px; border-radius:11px; border:0; cursor:pointer; font:inherit; font-weight:600;
+    color:#fff; background:linear-gradient(180deg,var(--violet),#6a4df0);
+    box-shadow:0 10px 26px rgba(139,108,246,.35);
+  }
+  .hint{margin:12px 2px 0; color:var(--dim); font-size:12.5px}
+
+  details{border-top:1px solid var(--line); padding:0 32px}
+  summary{cursor:pointer; padding:15px 0; color:var(--muted); font-size:13px; list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸ "; color:var(--violet)}
+  details[open] summary::before{content:"▾ "}
+  .code{
+    background:#08070f; border:1px solid rgba(255,255,255,.06); border-radius:12px;
+    padding:14px 16px; margin-bottom:18px; overflow:auto;
+  }
+  .code pre{margin:0; font:12.5px/1.7 ui-monospace,Consolas,monospace; color:#d9d4f2}
+  .k{color:#9db8ff} .s{color:var(--gold)} .c{color:#6e6788}
+
+  .foot{padding:14px 32px 18px; border-top:1px solid var(--line); color:#5f5976; font-size:12px}
+  @media (max-width:520px){
+    .hero .ip{font-size:32px}
+    .head,.hero,.rows,.query,details,.foot{padding-left:20px; padding-right:20px}
+  }
+</style>
+</head>
+<body>
+<article class="card">
+  <div class="head"><span class="kicker">geoip · 五库在线 · /api/geoip</span></div>
+
+  <div class="hero">
+    <div class="label">你的 IP</div>
+    <div class="ip">171.221.121.103</div>
+    <div class="loc">中国 <span class="m">·</span> 四川 <span class="m">·</span> 成都</div>
+    <div class="meta">
+      <span class="chip gold">中国电信</span>
+      <span class="chip">CN</span>
+      <span class="chip">AS · 亚洲</span>
+    </div>
+  </div>
+
+  <dl class="rows">
+    <div class="row"><dt>省份</dt><dd>四川</dd></div>
+    <div class="row"><dt>城市</dt><dd>成都</dd></div>
+    <div class="row"><dt>数据来源</dt><dd>qqwry.ipdb → ip2region → GeoLite2</dd></div>
+    <div class="row"><dt>查询耗时</dt><dd>0.6 ms（实例内纯内存）</dd></div>
+  </dl>
+
+  <div class="query">
+    <form class="qbar" onsubmit="return false">
+      <input placeholder="输入任意 IPv4 / IPv6，例如 223.5.5.5" aria-label="输入 IP 地址" spellcheck="false">
+      <button type="submit">查询</button>
+    </form>
+    <p class="hint">留空查询当前 IP · 同一 IP 命中 CDN 后不到达函数</p>
+  </div>
+
+  <details>
+    <summary>API 请求示例</summary>
+    <div class="code"><pre><span class="c">$</span> curl https://geoip-supbose.netlify.app/api/geoip/223.5.5.5
+
+{
+  <span class="k">"ip"</span>: <span class="s">"223.5.5.5"</span>,
+  <span class="k">"country"</span>: <span class="s">"中国"</span>,
+  <span class="k">"province"</span>: <span class="s">"浙江"</span>,
+  <span class="k">"city"</span>: <span class="s">"杭州"</span>,
+  <span class="k">"isp"</span>: <span class="s">"阿里巴巴anycast公共DNS"</span>,
+  <span class="k">"country_code"</span>: <span class="s">"CN"</span>,
+  <span class="k">"continent_code"</span>: <span class="s">"AS"</span>
+}</pre></div>
+  </details>
+
+  <div class="foot">149.6MB · City 4.1M / ASN 1.07M / qqwry 3.66M 节点 · ip2region v4 554,043 · v6 735,063 段</div>
+</article>
+</body>
+</html>
