@@ -7,9 +7,10 @@
  *   node test/verify.js
  *
  * 响应结构（对齐 cz88）：成功 `{ code: 200, data: { ..., db } }`；
- * 失败 `{ code: <httpStatus>, errorCode: 'INVALID_IP' | 'NOT_FOUND' | 'INVALID_DB' | ... }`。
+ * 失败 `{ code: <httpStatus>, errorCode: 'INVALID_IP' | 'NOT_FOUND' | 'INVALID_DB' | 'INVALID_LANG' | ... }`。
  *
  * 数据源参数：db=qqwry（默认，纯真）/ ip2region / mmdb / all；
+ * 语言参数：lang=zh（默认，中文）/ en（英文名，缺英文回退中文，非法值报 400）；
  * 地址族参数：type=ip4 | ip6（显式 IP 不符报 400，访问者连接不符报 404）。
  *
  * full 模式放五库；qqwry-only 模式只放 qqwry.ipdb；
@@ -134,6 +135,48 @@ await check('db 非法 → 400 INVALID_DB', async () => {
   const r = await call('https://site.test/api/geoip/1.1.1.1?db=foobar');
   const body = await r.json();
   expect(r.status === 400 && body.errorCode === 'INVALID_DB', `${r.status} ${JSON.stringify(body)}`);
+});
+
+await check('lang=en：国家/省/市/大洲取英文名（db=mmdb）', async () => {
+  const r = await call('https://site.test/api/geoip/2.125.160.216?db=mmdb&lang=en');
+  const body = await r.json();
+  expect(body.code === 200, JSON.stringify(body));
+  expect(body.data.continent === 'Europe', JSON.stringify(body.data));
+  expect(!/[一-龥]/.test(body.data.country), `country 应为英文：${body.data.country}`);
+  expect(body.data.sources.country === 'mmdb', JSON.stringify(body.data.sources));
+});
+
+await check('lang=zh 与不传等价', async () => {
+  const a = await (await call('https://site.test/api/geoip/114.114.114.114?lang=zh')).json();
+  const b = await (await call('https://site.test/api/geoip/114.114.114.114')).json();
+  expect(JSON.stringify(a) === JSON.stringify(b), `${JSON.stringify(a)} != ${JSON.stringify(b)}`);
+});
+
+await check('lang 大写归一化（EN 等价于 en）', async () => {
+  const r = await call('https://site.test/api/geoip/2.125.160.216?db=mmdb&lang=EN');
+  const body = await r.json();
+  expect(body.code === 200 && body.data.continent === 'Europe', JSON.stringify(body));
+});
+
+await check('lang=en 默认 db=qqwry 补查 City 库不破坏查询', async () => {
+  const r = await call('https://site.test/api/geoip/223.5.5.5?lang=en');
+  const body = await r.json();
+  expect(body.code === 200, JSON.stringify(body));
+  expect(typeof body.data.country === 'string' && body.data.country !== '', JSON.stringify(body.data));
+});
+
+await check('lang=en 缺英文时回退中文（db=all，8.8.8.8 城市无英文名）', async () => {
+  const r = await call('https://site.test/api/geoip/8.8.8.8?db=all&lang=en');
+  const body = await r.json();
+  expect(body.code === 200, JSON.stringify(body));
+  expect(/[一-龥]/.test(body.data.city), `city 应回退中文：${body.data.city}`);
+  expect(typeof body.data.country === 'string' && body.data.country !== '', JSON.stringify(body.data));
+});
+
+await check('lang 非法 → 400 INVALID_LANG', async () => {
+  const r = await call('https://site.test/api/geoip/1.1.1.1?lang=fr');
+  const body = await r.json();
+  expect(r.status === 400 && body.errorCode === 'INVALID_LANG', `${r.status} ${JSON.stringify(body)}`);
 });
 
 await check('query 查询 + CORS + CDN 缓存头', async () => {
