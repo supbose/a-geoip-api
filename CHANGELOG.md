@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.15] - 2026-12-18
+### 🚀 新增功能
+
+- [2f9c987](/-/commit/2f9c9877e0ee225ed94f7f49404afd17504f3663) 新增(.workbuddy): 首页 IPv6 过长地址折叠展示 (.workbuddy/memory/2026-12-18.md, public/index.html)
+
 ## [1.0.14] - 2026-12-18
 ### 📝 文档更新
 
